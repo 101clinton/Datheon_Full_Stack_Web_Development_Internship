@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A responsive productivity task manager with CRUD, categories, due dates, filters, search, drag-and-drop and localStorage persistence.">
+  <title>TaskFlow — Productivity App | Clinton Likuka</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="TaskFlow home">
+      <span class="brand-mark" aria-hidden="true">✓</span>
+      <span>TaskFlow</span>
+    </a>
+    <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark theme">◐</button>
+  </header>
+
+  <main class="app-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Datheon Internship · Task 2</p>
+      <h1 id="page-title">Get the right things done.</h1>
+      <p class="hero-copy">Create, organise and complete tasks by category and due date. Everything is saved instantly in your browser — no account and no server.</p>
+      <div class="stats" aria-label="Task summary">
+        <div><strong id="stat-total">0</strong><span>Total</span></div>
+        <div><strong id="stat-active">0</strong><span>Active</span></div>
+        <div><strong id="stat-completed">0</strong><span>Completed</span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="add-task-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">New task</p>
+          <h2 id="add-task-title">Add a task</h2>
+        </div>
+        <span class="storage-note">Saved locally</span>
+      </div>
+
+      <form id="task-form" class="task-form">
+        <label class="field field-wide">
+          <span>Task title <span aria-hidden="true">*</span></span>
+          <input id="task-title" name="title" type="text" maxlength="120" placeholder="e.g. Finish the Datheon Task 2 README" required autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="task-category" name="category">
+            <option>Work</option>
+            <option>Personal</option>
+            <option>Study</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Due date</span>
+          <input id="task-due-date" name="dueDate" type="date">
+        </label>
+        <label class="field">
+          <span>Priority</span>
+          <select id="task-priority" name="priority">
+            <option>Normal</option>
+            <option>High</option>
+            <option>Low</option>
+          </select>
+        </label>
+        <button class="primary-button" type="submit">Add task</button>
+      </form>
+      <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="task-list-title">
+      <div class="panel-heading list-heading">
+        <div>
+          <p class="eyebrow">Your list</p>
+          <h2 id="task-list-title">Tasks</h2>
+        </div>
+        <button id="clear-completed" class="text-button" type="button">Clear completed</button>
+      </div>
+
+      <div class="controls">
+        <div class="filter-group" role="group" aria-label="Filter tasks by status">
+          <button class="filter-button is-active" type="button" data-filter="all">All</button>
+          <button class="filter-button" type="button" data-filter="active">Active</button>
+          <button class="filter-button" type="button" data-filter="completed">Completed</button>
+        </div>
+        <label class="search-field">
+          <span class="sr-only">Search tasks</span>
+          <input id="task-search" type="search" placeholder="Search tasks…" autocomplete="off">
+        </label>
+        <label class="category-filter">
+          <span class="sr-only">Filter by category</span>
+          <select id="category-filter">
+            <option value="all">All categories</option>
+            <option>Work</option>
+            <option>Personal</option>
+            <option>Study</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="drag-hint">Drag a task to reorder it, or use the ↑ ↓ buttons on touch screens.</p>
+      <ul id="task-list" class="task-list"></ul>
+      <div id="empty-state" class="empty-state" hidden>
+        <strong id="empty-title">No tasks here yet.</strong>
+        <p id="empty-copy">Add your first task above and it will appear here.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built by Clinton Likuka · Vanilla HTML, CSS and JavaScript · Data stays in localStorage</p>
+  </footer>
+
+  <dialog id="edit-dialog" class="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form" method="dialog">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Update task</p>
+          <h2 id="edit-title">Edit task</h2>
+        </div>
+        <button id="close-edit" class="icon-button" type="button" aria-label="Close edit dialog">×</button>
+      </div>
+      <input id="edit-id" type="hidden">
+      <label class="field">
+        <span>Task title *</span>
+        <input id="edit-task-title" type="text" maxlength="120" required autocomplete="off">
+      </label>
+      <div class="edit-grid">
+        <label class="field">
+          <span>Category</span>
+          <select id="edit-category">
+            <option>Work</option>
+            <option>Personal</option>
+            <option>Study</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Due date</span>
+          <input id="edit-due-date" type="date">
+        </label>
+        <label class="field">
+          <span>Priority</span>
+          <select id="edit-priority">
+            <option>Normal</option>
+            <option>High</option>
+            <option>Low</option>
+          </select>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button id="cancel-edit" class="secondary-button" type="button">Cancel</button>
+        <button class="primary-button" type="submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

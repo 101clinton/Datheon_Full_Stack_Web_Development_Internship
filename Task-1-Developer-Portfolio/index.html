@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Clinton Likuka — software developer based in Cameroon. HTML, CSS, JavaScript, React and WordPress projects, plus Clinstack Production Studios.">
+  <title>Clinton Likuka — Software Developer</title>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <!-- Set the theme before CSS paints, so there is no flash of the wrong theme -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#home" aria-label="Clinton Likuka, home">CL<span>.</span></a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#resume">Résumé</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" aria-pressed="false">
+          <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= Hero ================= -->
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow reveal">Software developer · Cameroon</p>
+            <h1 class="reveal">Clinton<br>Likuka<span class="accent">.</span></h1>
+            <p class="hero-lead reveal">I build scalable, secure front-end and back-end applications for businesses, companies, schools and organisations — and modern, responsive websites for clients using WordPress, React, JavaScript and other technologies. Clean code, fast pages, and designs that work on every device.</p>
+            <div class="hero-actions reveal">
+              <a class="btn btn-primary" href="#projects">See my projects</a>
+              <a class="btn btn-ghost" href="https://github.com/101clinton" target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            </div>
+          </div>
+
+          <figure class="hero-photo reveal">
+            <img src="https://101clinton.github.io/developer-portfolio/assets/images/clinton-likuka.jpg" alt="Clinton Likuka smiling outdoors in a tan and white shirt" width="800" height="1000" loading="eager" fetchpriority="high" decoding="async">
+          </figure>
+        </div>
+
+        <dl class="hero-facts reveal">
+          <div><dt>Public repositories</dt><dd>16</dd></div>
+          <div><dt>On GitHub since</dt><dd>2025</dd></div>
+          <div><dt>Also runs</dt><dd>Clinstack Studios</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ================= About ================= -->
+    <section class="section" id="about">
+      <div class="container two-col">
+        <div class="reveal">
+          <p class="eyebrow">01 — About me</p>
+          <h2>Code, with a<br>storyteller's eye.</h2>
+        </div>
+        <div class="prose reveal">
+          <p>I'm a full stack developer based in Buea, Cameroon, with <strong>5+ years&rsquo; experience</strong> building and deploying responsive web applications across transport, SaaS, subscriptions/payments, agency and Web3 environments. My core stack is <strong>JavaScript, React, Node.js, Express.js, MongoDB, PHP, REST APIs, WordPress and Git</strong>, and I have built and contributed to five deployed products including BusGo, Plex One and Kelcy.</p>
+          <p>Alongside development I run <strong>Clinstack Production Studios</strong>, a short-form video and motion-content channel I started in February 2025. Making content people actually stop scrolling for has trained the same instincts I bring to a landing page — a clear hook, fast pacing, and nothing on screen that doesn't earn its place.</p>
+          <p>Right now I'm working through a series of internship projects, building each one in public on GitHub. This portfolio is the first of them.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Skills ================= -->
+    <section class="section section-alt" id="skills">
+      <div class="container">
+        <p class="eyebrow reveal">02 — Skills</p>
+        <h2 class="reveal">Tech stack</h2>
+        <div class="skills-grid">
+          <article class="skill-card reveal">
+            <div class="skill-media"><img src="assets/images/stack-frontend.svg" alt="JavaScript, React, HTML5 and CSS3 logos" width="800" height="500" loading="lazy"></div>
+            <h3>Front end</h3>
+            <ul class="tags"><li>JavaScript</li><li>React</li><li>HTML5</li><li>CSS3</li><li>Responsive / Mobile-First</li></ul>
+            <p>Responsive, mobile-first customer and internal experiences, built with reusable components and clear product hierarchy.</p>
+          </article>
+          <article class="skill-card reveal">
+            <div class="skill-media"><img src="assets/images/stack-backend.svg" alt="Node.js, Express.js, MongoDB and PHP logos" width="800" height="500" loading="lazy"></div>
+            <h3>Back end &amp; data</h3>
+            <ul class="tags"><li>Node.js</li><li>Express.js</li><li>MongoDB</li><li>MERN Stack</li><li>PHP</li><li>REST APIs</li><li>API Integration</li></ul>
+            <p>End-to-end applications and third-party API integrations that automate data exchange and reduce manual workflows.</p>
+          </article>
+          <article class="skill-card reveal">
+            <div class="skill-media"><img src="assets/images/stack-tools.svg" alt="WordPress, Git, debugging and full-stack development icons" width="800" height="500" loading="lazy"></div>
+            <h3>Tools &amp; platforms</h3>
+            <ul class="tags"><li>WordPress Themes &amp; Plugins</li><li>Git</li><li>Debugging &amp; Troubleshooting</li><li>Full-Stack Development</li></ul>
+            <p>Disciplined Git-based development, structured debugging, and cross-functional collaboration from requirements to release.</p>
+          </article>
+          <article class="skill-card reveal">
+            <div class="skill-media"><img src="assets/images/stack-content.svg" alt="Short-form video, 2D animation, motion graphics and thumbnail icons" width="800" height="500" loading="lazy"></div>
+            <h3>Content &amp; motion</h3>
+            <ul class="tags"><li>Short-form video</li><li>2D animation</li><li>Motion graphics</li><li>Thumbnails</li></ul>
+            <p>Through Clinstack Production Studios: scripting, editing and packaging short videos for YouTube, TikTok and Facebook.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Projects ================= -->
+    <section class="section" id="projects">
+      <div class="container">
+        <p class="eyebrow reveal">03 — Featured projects</p>
+        <h2 class="reveal">Selected work</h2>
+        <p class="section-lead reveal">Real repositories from my GitHub. Open any project for what it is and what I learned building it.</p>
+
+        <div class="projects-grid" id="projects-grid"><!-- Cards are rendered by js/script.js from one data list --></div>
+        <noscript><p class="section-lead">See all of my projects on <a href="https://github.com/101clinton">github.com/101clinton</a>.</p></noscript>
+
+        <p class="more-work reveal">Smaller builds and exercises — a to-do app, a JavaScript carousel, a mail app and more — live on
+          <a href="https://github.com/101clinton?tab=repositories" target="_blank" rel="noopener noreferrer">my GitHub</a>.</p>
+      </div>
+    </section>
+
+    <!-- ================= Résumé ================= -->
+    <section class="section section-alt" id="resume">
+      <div class="container two-col">
+        <div class="reveal">
+          <p class="eyebrow">04 — Résumé</p>
+          <h2>Experience<br>&amp; credentials</h2>
+          <a class="btn btn-primary" href="resume.html">View / print résumé</a>
+        </div>
+        <ol class="timeline reveal">
+          <li>
+            <p class="timeline-date">Jan 2025 — Present</p>
+            <h3>Full Stack Developer — ZENVATECH</h3>
+            <p>Buea, Cameroon. Delivered across 8+ web applications, integrated 6+ third-party APIs and back-end services, and reduced recurring defects by ~25%.</p>
+          </li>
+          <li>
+            <p class="timeline-date">Jan 2023 — 2024</p>
+            <h3>Full Stack Developer Trainee — ZENVATECH</h3>
+            <p>Built 10+ MERN applications with MongoDB, Express.js, React and Node.js, and resolved 30+ development issues.</p>
+          </li>
+          <li>
+            <p class="timeline-date">May 2020 — Jan 2021</p>
+            <h3>WordPress Developer — CREATIVE INFINY</h3>
+            <p>Delivered 12+ WordPress websites and 20+ PSD-to-page conversions, maintaining ~99% website availability.</p>
+          </li>
+          <li>
+            <p class="timeline-date">Oct 2018 — Dec 2019</p>
+            <h3>Graphic Designer — HIBMAT University Institute of Buea (HUIB)</h3>
+            <p>Produced 60+ marketing and social assets with 95%+ on-time delivery, building the visual-design and UI foundations I now apply to front-end development.</p>
+          </li>
+          <li>
+            <p class="timeline-date">Dec 2023</p>
+            <h3>B.Tech, Computer Engineering</h3>
+            <p>HIBMAT University Institute of Buea.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= Contact ================= -->
+    <section class="section" id="contact">
+      <div class="container two-col">
+        <div class="reveal">
+          <p class="eyebrow">05 — Contact</p>
+          <h2>Let's build<br>something.</h2>
+          <p class="section-lead">Fill in the form and your message comes directly to my email. You can also reach me on GitHub or Fiverr.</p>
+          <ul class="contact-links">
+            <li><a href="https://github.com/101clinton" target="_blank" rel="noopener noreferrer"><span>GitHub</span><strong>@101clinton</strong></a></li>
+            <li><a href="https://linkedin.com/in/clintonlikuka" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><strong>clintonlikuka</strong></a></li>
+            <li><a href="https://www.fiverr.com/bro_clinton" target="_blank" rel="noopener noreferrer"><span>Fiverr</span><strong>@bro_clinton</strong></a></li>
+            <li><a href="https://www.youtube.com/@clin_stack" target="_blank" rel="noopener noreferrer"><span>YouTube</span><strong>@clin_stack</strong></a></li>
+          </ul>
+        </div>
+
+        <form class="contact-form reveal" id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+          <!-- Web3Forms access key (public alias for my inbox, not a secret) + honeypot -->
+          <input type="hidden" name="access_key" value="48bc4c6b-9abd-4b7a-882f-42d986313020">
+          <input type="hidden" name="subject" value="New message from my portfolio website">
+          <input type="hidden" name="from_name" value="Clinton Likuka Portfolio">
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Your email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">Send message</button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> Clinton Likuka · Cameroon</p>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <!-- Project modal: native <dialog> gives us Escape-to-close and a backdrop for free -->
+  <dialog class="modal" id="project-modal" aria-labelledby="modal-title">
+    <button class="modal-close" id="modal-close" type="button" aria-label="Close project details">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <p class="eyebrow" id="modal-index"></p>
+    <h3 id="modal-title"></h3>
+    <img class="modal-image" id="modal-image" src="" alt="" width="800" height="500" loading="lazy">
+    <ul class="tags" id="modal-tags"></ul>
+    <p id="modal-description"></p>
+    <h4>What I built &amp; learned</h4>
+    <p id="modal-learned"></p>
+    <div class="modal-actions" id="modal-actions"></div>
+  </dialog>
+
+  <script src="js/script.js" defer></script>
+</body>
+</html>

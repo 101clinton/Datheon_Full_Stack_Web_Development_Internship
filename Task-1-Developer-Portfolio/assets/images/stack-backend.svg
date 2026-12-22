@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Back end technologies: Node.js, Express.js, MongoDB and PHP">
+<title>Back end technologies: Node.js, Express.js, MongoDB and PHP</title>
+<rect width="800" height="500" fill="#171410"/>
+<circle cx="730" cy="36" r="90" fill="#c8500f" opacity="0.14"/>
+<circle cx="52" cy="478" r="80" fill="#c8500f" opacity="0.10"/>
+<rect x="60" y="50" width="310" height="185" rx="18" fill="#211d17" stroke="#3a342a" stroke-width="2"/>
+<polygon points="215,82 250,102 250,142 215,162 180,142 180,102" fill="#3c873a"/>
+<text x="215" y="137" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="800" fill="#ffffff" text-anchor="middle">N</text>
+<text x="215" y="208" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="29" font-weight="650" fill="#f3efe6" text-anchor="middle">Node.js</text>
+<rect x="430" y="50" width="310" height="185" rx="18" fill="#211d17" stroke="#3a342a" stroke-width="2"/>
+<circle cx="585" cy="122" r="36" fill="none" stroke="#f3efe6" stroke-width="5"/>
+<text x="585" y="135" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-style="italic" font-weight="700" fill="#f3efe6" text-anchor="middle">ex</text>
+<text x="585" y="208" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="29" font-weight="650" fill="#f3efe6" text-anchor="middle">Express.js</text>
+<rect x="60" y="265" width="310" height="185" rx="18" fill="#211d17" stroke="#3a342a" stroke-width="2"/>
+<path d="M 215 295 C 241 319 245 345 223 365 C 217 370 213 370 207 365 C 185 345 189 319 215 295 Z" fill="#47a248"/>
+<path d="M 215 307 L 215 377" stroke="#e8f5e9" stroke-width="4" stroke-linecap="round"/>
+<text x="215" y="423" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="29" font-weight="650" fill="#f3efe6" text-anchor="middle">MongoDB</text>
+<rect x="430" y="265" width="310" height="185" rx="18" fill="#211d17" stroke="#3a342a" stroke-width="2"/>
+<ellipse cx="585" cy="337" rx="46" ry="30" fill="#777bb4"/>
+<text x="585" y="348" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-style="italic" font-weight="800" fill="#ffffff" text-anchor="middle">php</text>
+<text x="585" y="423" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="29" font-weight="650" fill="#f3efe6" text-anchor="middle">PHP</text>
+</svg>

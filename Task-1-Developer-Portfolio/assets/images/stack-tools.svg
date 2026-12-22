@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Tools and platforms: WordPress, Git, debugging and full-stack development">
+<title>Tools and platforms: WordPress, Git, debugging and full-stack development</title>
+<rect width="800" height="500" fill="#171410"/>
+<circle cx="730" cy="36" r="90" fill="#c8500f" opacity="0.14"/>
+<circle cx="52" cy="478" r="80" fill="#c8500f" opacity="0.10"/>
+<rect x="60" y="50" width="310" height="185" rx="18" fill="#211d17" stroke="#3a342a" stroke-width="2"/>
+<circle cx="215" cy="122" r="38" fill="#21759b"/>
+<circle cx="215" cy="122" r="38" fill="none" stroke="#f3efe6" stroke-width="4"/>
+<text x="215" y="139" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="700" fill="#ffffff" text-anchor="middle">W</text>
+<text x="215" y="208" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="29" font-weight="650" fill="#f3efe6" text-anchor="middle">WordPress</text>
+<rect x="430" y="50" width="310" height="185" rx="18" fill="#211d17" stroke="#3a342a" stroke-width="2"/>
+<rect x="553" y="90" width="64" height="64" rx="10" fill="#f05033" transform="rotate(45 585 122)"/>
+<path d="M 571 138 L 571 116 Q 571 106 581 106 L 595 106" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="571" cy="140" r="7" fill="#ffffff"/><circle cx="599" cy="106" r="7" fill="#ffffff"/>
+<text x="585" y="208" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="29" font-weight="650" fill="#f3efe6" text-anchor="middle">Git</text>
+<rect x="60" y="265" width="310" height="185" rx="18" fill="#211d17" stroke="#3a342a" stroke-width="2"/>
+<circle cx="207" cy="329" r="27" fill="none" stroke="#f07a35" stroke-width="8"/>
+<line x1="228" y1="350" x2="249" y2="371" stroke="#f07a35" stroke-width="10" stroke-linecap="round"/>
+<path d="M 195 329 L 203 321 M 195 329 L 203 337 M 219 329 L 211 321 M 219 329 L 211 337" stroke="#f3efe6" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="215" y="423" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="29" font-weight="650" fill="#f3efe6" text-anchor="middle">Debugging</text>
+<rect x="430" y="265" width="310" height="185" rx="18" fill="#211d17" stroke="#3a342a" stroke-width="2"/>
+<path d="M 585 299 L 627 321 L 585 343 L 543 321 Z" fill="#c8500f"/>
+<path d="M 543 339 L 585 361 L 627 339 L 627 353 L 585 375 L 543 353 Z" fill="#f3efe6" opacity="0.85"/>
+<text x="585" y="423" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="29" font-weight="650" fill="#f3efe6" text-anchor="middle">Full-Stack</text>
+</svg>
