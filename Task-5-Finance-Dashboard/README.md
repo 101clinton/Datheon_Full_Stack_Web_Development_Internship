@@ -4,10 +4,10 @@ Datheon Full Stack Internship, Task 5. A React dashboard to track
 income and spending by month: add entries, choose a month, and see
 the balance, a spending-by-category chart and the entry list.
 Calculations live in a separate tested function, entries persist in
-the browser, and the app is published live (Step 4).
+the browser, and the app is published live on Vercel:
+**https://northledger-livid.vercel.app**
 
-> Status: **Step 3** — fully wired (state, form validation, month
-> switching, delete/undo, localStorage). Publishing + push in Step 4.
+> Status: **Complete** — live at https://northledger-livid.vercel.app
 > See [PLAN.md](./PLAN.md) and [WALKTHROUGH.md](./WALKTHROUGH.md).
 
 ## Features
