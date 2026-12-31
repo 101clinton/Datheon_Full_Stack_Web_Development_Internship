@@ -2,7 +2,7 @@
 
 **Clinton Likuka** — Full Stack Developer, Buea, Cameroon
 
-This repository contains my completed tasks for the Datheon Full Stack Web Development Internship. The internship requires completing at least 2–3 of the 4 tasks — **this repository contains all 4 tasks, complete and ready for submission.** Each task is a complete, self-contained web application in its own folder, built with semantic HTML5, modern CSS3 and vanilla JavaScript (ES6+) — no framework, no build step, no server dependencies.
+This repository contains my completed tasks for the Datheon Full Stack Web Development Internship. The internship requires completing at least 2 of the 8 tasks — **this repository currently contains 5 completed tasks, with the remaining 3 in progress (agreed order: Task 7 live poll, Task 6 booking API, Task 8 event website).** Tasks 1–4 are complete, self-contained web applications built with semantic HTML5, modern CSS3 and vanilla JavaScript (ES6+). Task 5 is a React + Vite application with unit-tested calculation logic.
 
 ## Tasks
 
@@ -12,6 +12,10 @@ This repository contains my completed tasks for the Datheon Full Stack Web Devel
 | 2 | [Productivity App (TaskFlow)](Task-2-Productivity-App/) — task CRUD with categories, due dates, filters, search, drag-and-drop reordering and `localStorage` persistence | ✅ Complete | Open `Task-2-Productivity-App/index.html` |
 | 3 | [Weather App (SkyCast)](Task-3-Weather-App/) — live weather search for any city, current conditions with dynamic icons and sky themes, humidity/wind/pressure, 5-day forecast, loading and error states. Uses the free, keyless [Open-Meteo](https://open-meteo.com/) API so no secret key is exposed in this public repository | ✅ Complete | Open `Task-3-Weather-App/index.html` |
 | 4 | [E-Commerce Store (ShopStack)](Task-4-E-Commerce-Store/) — live product catalog from FakeStoreAPI with search, category filtering, sorting, ratings/badges, a persistent slide-out cart drawer with quantity controls, tax/shipping/subtotal calculations and a simulated checkout confirmation | ✅ Complete | Open `Task-4-E-Commerce-Store/index.html` |
+| 5 | [Finance Dashboard (NorthLedger)](Task-5-Finance-Dashboard/) — React + Vite dashboard: add income/spending, choose a month, balance, category donut chart and entries list. Calculations live in a separate tested `summarise()` function (22 unit tests), data saved in `localStorage`, dark/light mode | ✅ Complete | `cd Task-5-Finance-Dashboard && npm install && npm run dev` |
+| 6 | Booking website with own API + database (Node/Express/SQLite, double-booking impossible) | 🔜 Planned | — |
+| 7 | Live voting page (Express + Server-Sent Events, instant results, one vote per browser) | 🔜 Planned (next) | — |
+| 8 | Event website (Next.js + Supabase, limited seats, waiting list, login, organiser page, Playwright test) | 🔜 Planned | — |
 
 ## Folder structure
 
@@ -38,20 +42,41 @@ Datheon_Full_Stack_Web_Development_Internship/
 │   ├── WALKTHROUGH.md               # How the app works, step by step
 │   ├── css/styles.css
 │   └── js/script.js
-└── Task-4-E-Commerce-Store/
-    ├── index.html                   # ShopStack e-commerce store
+├── Task-4-E-Commerce-Store/
+│   ├── index.html                   # ShopStack e-commerce store
+│   ├── README.md
+│   ├── WALKTHROUGH.md               # How the app works, step by step
+│   ├── css/styles.css
+│   └── js/script.js
+└── Task-5-Finance-Dashboard/
+    ├── index.html                   # Vite entry
+    ├── package.json                 # React 19 + Vite + Vitest
     ├── README.md
     ├── WALKTHROUGH.md               # How the app works, step by step
-    ├── css/styles.css
-    └── js/script.js
+    └── src/
+        ├── App.jsx                  # Owns entries + month state
+        ├── components/              # EntryForm, MonthPicker, SummaryCards, CategoryChart, EntryList
+        └── lib/
+            ├── summarise.js         # Pure tested calculations
+            └── summarise.test.js    # Unit tests (npm test)
 
 ## How to run
 
-No installation or build step is needed for any task.
+**Tasks 1–4:** no installation or build step is needed.
 
 1. Clone this repository, or download it as a ZIP from GitHub.
 2. Open a task folder and double-click `index.html` — or serve it with the VS Code **Live Server** extension for the best experience.
 3. Task 1 is also deployed live: https://101clinton.github.io/developer-portfolio/
+
+**Task 5 (React + Vite):**
+
+```bash
+cd Task-5-Finance-Dashboard
+npm install
+npm run dev     # local development server
+npm test        # 22 unit tests (summarise + validation)
+npm run build   # production build
+```
 
 > Note on Task 1 images: the portrait and project-screenshot JPGs are served from the live portfolio site, so the copy in this repository displays exactly like the deployed version. All code, styles and SVG assets are included here in full.
 
@@ -60,6 +85,8 @@ No installation or build step is needed for any task.
 - **HTML5** — semantic structure, accessible markup, native `<dialog>` modals
 - **CSS3** — custom properties, Flexbox, Grid, mobile-first responsive design, transitions and animations, dark/light themes
 - **JavaScript (ES6+)** — DOM manipulation, state management with plain arrays/objects, `localStorage` persistence, `IntersectionObserver`, event handling, drag-and-drop, `fetch` with async/await and try/catch (Open-Meteo API in Task 3, FakeStoreAPI in Task 4)
+- **React 19 + Vite** — component architecture, `useState`, props, controlled forms with validation (Task 5)
+- **Vitest** — unit tests for pure calculation and validation logic (Task 5)
 
 ## Contact
 

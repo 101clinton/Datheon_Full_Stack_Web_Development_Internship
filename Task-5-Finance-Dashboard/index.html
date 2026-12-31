@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>NorthLedger — Personal Finance Dashboard</title>
+    <script>
+      // Set the theme before first paint so there is no light/dark flash.
+      // Saved choice wins; otherwise follow the operating system.
+      (function () {
+        var theme = 'light';
+        try {
+          var saved = window.localStorage.getItem('northledger-theme');
+          if (saved === 'dark' || saved === 'light') {
+            theme = saved;
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            theme = 'dark';
+          }
+        } catch (e) { /* localStorage unavailable — fall back to light */ }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document.documentElement.style.background = theme === 'dark' ? '#0b1220' : '#f5f7fa';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
