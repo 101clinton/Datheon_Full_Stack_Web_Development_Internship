@@ -2,7 +2,7 @@
 
 **Clinton Likuka** — Full Stack Developer, Buea, Cameroon
 
-This repository contains my completed tasks for the Datheon Full Stack Web Development Internship. The internship requires completing at least 2 of the 8 tasks — **this repository currently contains 6 completed tasks, with the remaining 2 in progress (agreed order: Task 6 booking API next, then Task 8 event website).** Tasks 1–4 are complete, self-contained web applications built with semantic HTML5, modern CSS3 and vanilla JavaScript (ES6+). Task 5 is a React + Vite application with unit-tested calculation logic. Task 7 is a Node.js + Express live poll using Server-Sent Events.
+This repository contains my completed tasks for the Datheon Full Stack Web Development Internship. The internship requires completing at least 2 of the 8 tasks — **this repository currently contains 7 completed tasks, with Task 8 (event website) next.** Tasks 1–4 are complete, self-contained web applications built with semantic HTML5, modern CSS3 and vanilla JavaScript (ES6+). Task 5 is a React + Vite application with unit-tested calculation logic. Task 6 is a Node.js + Express + SQLite booking API where a database `UNIQUE(date, time)` rule makes double booking impossible. Task 7 is a Node.js + Express live poll using Server-Sent Events.
 
 ## Tasks
 
@@ -13,9 +13,9 @@ This repository contains my completed tasks for the Datheon Full Stack Web Devel
 | 3 | [Weather App (SkyCast)](Task-3-Weather-App/) — live weather search for any city, current conditions with dynamic icons and sky themes, humidity/wind/pressure, 5-day forecast, loading and error states. Uses the free, keyless [Open-Meteo](https://open-meteo.com/) API so no secret key is exposed in this public repository | ✅ Complete | Open `Task-3-Weather-App/index.html` |
 | 4 | [E-Commerce Store (ShopStack)](Task-4-E-Commerce-Store/) — live product catalog from FakeStoreAPI with search, category filtering, sorting, ratings/badges, a persistent slide-out cart drawer with quantity controls, tax/shipping/subtotal calculations and a simulated checkout confirmation | ✅ Complete | Open `Task-4-E-Commerce-Store/index.html` |
 | 5 | [Finance Dashboard (NorthLedger)](Task-5-Finance-Dashboard/) — React + Vite dashboard: add income/spending, choose a month, balance, category donut chart and entries list. Calculations live in a separate tested `summarise()` function (22 unit tests), data saved in `localStorage`, dark/light mode | ✅ Complete | [northledger-livid.vercel.app](https://northledger-livid.vercel.app) |
-| 6 | Booking website with own API + database (Node/Express/SQLite, double-booking impossible) | 🔜 Planned (next) | — |
+| 6 | [Booking App (SHASHA)](Task-6-Booking-App/) — navy-and-white consultation booking website with its own Node/Express API and SQLite database: free/booked slot grid, book and cancel, every value checked on the server, and a `UNIQUE(date, time)` database rule that makes double booking impossible even when two people book at the same moment (proven by automated tests), dark/light mode, 11 automated tests | ✅ Complete | Run locally (see below) — needs a long-running Node host with a persistent disk, see Task 6 README hosting note |
 | 7 | [Live Poll (LivePulse)](Task-7-Live-Poll/) — voting page where results change on every screen instantly via Server-Sent Events, one vote per browser (cookie), Live/Reconnecting status with automatic recovery, dark/light mode, 8 automated tests | ✅ Complete | Run locally (see below) — SSE needs a long-running Node host, see Task 7 README hosting note |
-| 8 | Event website (Next.js + Supabase, limited seats, waiting list, login, organiser page, Playwright test) | 🔜 Planned | — |
+| 8 | Event website (Next.js + Supabase, limited seats, waiting list, login, organiser page, Playwright test) | 🔜 Planned (next) | — |
 
 ## Folder structure
 
@@ -59,6 +59,13 @@ Datheon_Full_Stack_Web_Development_Internship/
 │       └── lib/
 │           ├── summarise.js         # Pure tested calculations
 │           └── summarise.test.js    # Unit tests (npm test)
+├── Task-6-Booking-App/
+│   ├── server.js                    # Express API + SQLite, UNIQUE(date, time)
+│   ├── package.json                 # Express only (node:sqlite built into Node)
+│   ├── README.md                    # API routes + curl examples + double-booking proof
+│   ├── WALKTHROUGH.md               # How the app works, step by step
+│   ├── public/                      # SHASHA booking page (index.html, styles.css, app.js)
+│   └── test/                        # 11 automated tests incl. simultaneous booking race
 └── Task-7-Live-Poll/
     ├── server.js                    # Express server: vote API + Server-Sent Events stream
     ├── package.json                 # Express only
@@ -87,6 +94,19 @@ npm test        # 22 unit tests (summarise + validation)
 npm run build   # production build
 ```
 
+**Task 6 (Node.js + Express + SQLite booking app):**
+
+```bash
+cd Task-6-Booking-App
+npm install
+npm start       # http://localhost:3000 — pick a date, book a free slot
+npm test        # 11 automated tests incl. simultaneous double-booking proof
+```
+
+Requires Node.js 22.5+ (uses the built-in `node:sqlite` module; Express is
+the only dependency). Bookings persist in a local SQLite database file
+(created automatically, git-ignored).
+
 **Task 7 (Node.js + Express live poll):**
 
 ```bash
@@ -108,6 +128,7 @@ vote — every screen updates instantly.
 - **JavaScript (ES6+)** — DOM manipulation, state management with plain arrays/objects, `localStorage` persistence, `IntersectionObserver`, event handling, drag-and-drop, `fetch` with async/await and try/catch (Open-Meteo API in Task 3, FakeStoreAPI in Task 4)
 - **React 19 + Vite** — component architecture, `useState`, props, controlled forms with validation (Task 5)
 - **Vitest** — unit tests for pure calculation and validation logic (Task 5)
+- **Node.js + Express + SQLite** — booking API with server-side validation of every value and a `UNIQUE(date, time)` constraint that makes double booking impossible, even under simultaneous requests (Task 6)
 - **Node.js + Express + Server-Sent Events** — vote API with cookie-based one-vote-per-browser, live broadcast to every connected screen, automatic reconnection (Task 7)
 
 ## Contact
