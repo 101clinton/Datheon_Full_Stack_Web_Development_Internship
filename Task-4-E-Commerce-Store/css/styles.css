@@ -88,12 +88,22 @@ button { font: inherit; cursor: pointer; }
   color: var(--ink-soft); pointer-events: none;
 }
 .search input {
-  width: 100%; padding: 11px 16px 11px 42px;
+  width: 100%; padding: 11px 42px 11px 42px;
   border: 1px solid var(--sand-line); border-radius: 2px;
   background: var(--white); color: var(--ink); font: inherit; font-size: .94rem;
 }
 .search input::placeholder { color: #9a958a; }
 .search input:focus { outline: none; border-color: var(--brass-bright); background: var(--white); box-shadow: 0 0 0 2px rgba(198, 161, 91, .35); }
+/* Our own clear button replaces the browser's inconsistent native one. */
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.search-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border: none; border-radius: 999px; background: var(--sand);
+  color: var(--emerald); font-size: .8rem; line-height: 1;
+}
+.search-clear:hover { background: var(--sand-2); }
+.search-clear[hidden] { display: none; }
 
 .cart-button {
   position: relative; flex-shrink: 0;
@@ -187,7 +197,9 @@ button { font: inherit; cursor: pointer; }
 .filter-chip.is-active { background: var(--emerald); border-color: var(--emerald); color: var(--sand); }
 
 /* ---------- Product grid ---------- */
-.grid-wrap { max-width: 1240px; margin: 0 auto; padding: 26px 24px 72px; }
+/* scroll-margin keeps the results heading clear of the sticky
+   navbar when search scrolls the grid into view. */
+.grid-wrap { max-width: 1240px; margin: 0 auto; padding: 26px 24px 72px; scroll-margin-top: 100px; }
 .grid-head {
   display: flex; align-items: baseline; justify-content: space-between;
   gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
@@ -410,7 +422,7 @@ button { font: inherit; cursor: pointer; }
   .cart-label { display: none; }
   .hero { padding: 36px 18px 34px; }
   .filters { padding-left: 18px; padding-right: 18px; }
-  .grid-wrap { padding-left: 18px; padding-right: 18px; }
+  .grid-wrap { padding-left: 18px; padding-right: 18px; scroll-margin-top: 176px; }
   .card-media { height: 150px; flex-basis: 150px; }
   .card-media.has-image img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
   .utility-bar span { margin: 0 7px; }

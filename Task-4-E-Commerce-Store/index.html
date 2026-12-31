@@ -26,6 +26,7 @@
         <label class="visually-hidden" for="search-input">Search products</label>
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input id="search-input" type="search" placeholder="Search the collection…" autocomplete="off">
+        <button class="search-clear" id="search-clear" type="button" aria-label="Clear search" hidden>✕</button>
       </form>
 
       <button class="cart-button" id="cart-open" type="button" aria-label="Open cart, 0 items">
@@ -69,7 +70,7 @@
     <!-- ============ PRODUCT GRID (filled by renderProducts) ============ -->
     <section class="grid-wrap" id="collection" aria-label="Products">
       <div class="grid-head">
-        <h2>Featured products</h2>
+        <h2 id="grid-title">Featured products</h2>
         <p class="result-count" id="result-count" role="status">Loading products…</p>
         <label class="sort-label">Sort
           <select id="sort-select" aria-label="Sort products">

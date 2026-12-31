@@ -25,7 +25,12 @@ redraw. That is the same pattern as Task 2 (task list) and Task 3
    otherwise the category), stars, review count, price.
 3. **Filter/search/sort** — category chips, the search box and the
    sort menu all narrow the same `products` array. They combine:
-   Electronics + "SSD" shows only matching electronics.
+   Electronics + "SSD" shows only matching electronics. Typing in
+   the search box also scrolls the grid into view (the grid sits
+   below the hero, so filtering alone looked like "no result"),
+   the heading becomes "Search results" and the count names the
+   query. If a category chip + search would hide everything while
+   the search alone matches, the chip resets to All.
 4. **Add** — `addToCart(id, variant)` adds a line, or raises the
    quantity if that product in that colour is already in the cart.
    One line per product + colour: an Olive backpack and an Original

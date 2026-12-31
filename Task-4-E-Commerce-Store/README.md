@@ -12,7 +12,7 @@ department-store feel rather than a generic template.
 - [x] Products fetched from FakeStoreAPI (20 products, 4 categories)
 - [x] Product cards with real image, badge, star rating + review count, price
 - [x] Category filtering: Electronics, Jewelery, Men's / Women's Clothing
-- [x] Live search by title or category, combined with the category filter
+- [x] Live search by title or category, combined with the category filter; typing scrolls the matching products into view, the count names the query (e.g. `1 result for "backpack"`), and a ✕ clears the search
 - [x] Sort by price (low/high) or rating, result count, empty state
 - [x] Slide-out cart drawer with overlay, Escape to close
 - [x] Cart badge counter on the navbar (total quantity)

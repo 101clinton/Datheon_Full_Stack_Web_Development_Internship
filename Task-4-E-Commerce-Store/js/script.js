@@ -68,6 +68,9 @@ function variantFilter(product, variantName) {
 const grid = document.getElementById("product-grid");
 const statusBox = document.getElementById("status-box");
 const resultCount = document.getElementById("result-count");
+const gridTitle = document.getElementById("grid-title");
+const searchInput = document.getElementById("search-input");
+const searchClear = document.getElementById("search-clear");
 const drawer = document.getElementById("cart-drawer");
 const overlay = document.getElementById("overlay");
 const drawerItems = document.getElementById("drawer-items");
@@ -132,18 +135,44 @@ function getVisibleProducts() {
 // Build one card per visible product. Every API string is inserted
 // with textContent, so product data can never inject HTML.
 function renderProducts() {
-  const visible = getVisibleProducts();
+  let visible = getVisibleProducts();
+
+  // Search trap rescue: if a category chip + search text together
+  // hide everything, but the search alone DOES match products
+  // (e.g. Jewelery chip active, customer searches "backpack"),
+  // drop back to All so the customer sees their result instead
+  // of a misleading empty grid.
+  if (searchText && activeCategory !== "all" && visible.length === 0 &&
+      products.some((product) =>
+        (product.title + " " + product.category).toLowerCase().includes(searchText))) {
+    setCategory("all");
+    visible = getVisibleProducts();
+  }
+
   grid.replaceChildren();
 
-  resultCount.textContent = products.length === 0
-    ? ""
-    : "Showing " + visible.length + " of " + products.length + " products";
+  // Make the state of the grid obvious: while searching, the
+  // heading and count name the query and the number of matches.
+  gridTitle.textContent = searchText ? "Search results" : "Featured products";
+  if (products.length === 0) {
+    resultCount.textContent = "";
+  } else if (searchText) {
+    resultCount.textContent = visible.length === 0
+      ? "No results for \u201C" + searchText + "\u201D"
+      : visible.length + (visible.length === 1 ? " result" : " results") +
+        " for \u201C" + searchText + "\u201D";
+  } else {
+    resultCount.textContent =
+      "Showing " + visible.length + " of " + products.length + " products";
+  }
 
   if (visible.length === 0 && products.length > 0) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
     const text = document.createElement("p");
-    text.textContent = "No products match your search.";
+    text.textContent = searchText
+      ? "No products match \u201C" + searchText + "\u201D. Try another word, or clear the search."
+      : "No products match your search.";
     const clear = document.createElement("button");
     clear.type = "button";
     clear.className = "add-button";
@@ -231,7 +260,8 @@ function titleCase(text) {
 
 function clearFilters() {
   searchText = "";
-  document.getElementById("search-input").value = "";
+  searchInput.value = "";
+  searchClear.hidden = true;
   setCategory("all");
   renderProducts();
 }
@@ -678,14 +708,47 @@ filterChips.forEach((chip) => {
   });
 });
 
-// Live search: filter as the customer types, no submit needed.
-document.getElementById("search-input").addEventListener("input", (event) => {
+// Bring the results into view. The search box lives in the sticky
+// navbar at the very top, but the product grid sits below the hero
+// — without this scroll, typing filtered the grid far below the
+// fold and the customer saw "no result" (Clinton's bug report).
+// scroll-margin-top on #collection keeps the heading clear of the
+// sticky navbar. Only scroll when the grid is actually below the
+// fold, so refining a search while already looking at the results
+// does not yank the page around.
+function scrollToResults() {
+  const collection = document.getElementById("collection");
+  const navbarHeight = document.querySelector(".navbar").offsetHeight;
+  if (collection.getBoundingClientRect().top > navbarHeight + 24) {
+    collection.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+// Live search: filter as the customer types, no submit needed,
+// then scroll the matching products into view once typing pauses.
+let searchScrollTimer = null;
+searchInput.addEventListener("input", (event) => {
   searchText = event.target.value.trim().toLowerCase();
+  searchClear.hidden = event.target.value.length === 0;
   renderProducts();
+  clearTimeout(searchScrollTimer);
+  if (searchText) {
+    searchScrollTimer = setTimeout(scrollToResults, 350);
+  }
 });
 document.getElementById("search-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
+  clearTimeout(searchScrollTimer);
+  document.getElementById("collection")
+    .scrollIntoView({ behavior: "smooth", block: "start" });
+});
+// The ✕ in the search box: clear the query, show everything again.
+searchClear.addEventListener("click", () => {
+  searchText = "";
+  searchInput.value = "";
+  searchClear.hidden = true;
+  renderProducts();
+  searchInput.focus();
 });
 
 document.getElementById("sort-select").addEventListener("change", (event) => {
