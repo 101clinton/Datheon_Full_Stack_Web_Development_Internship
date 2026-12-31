@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.57.4",
+    "next": "^15.5.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "description": "Datheon Task 8 \u2014 event website with limited seats, waiting list, organiser login (Next.js + Supabase).",
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  },
+  "name": "task-8-event-website",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "start": "next start",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

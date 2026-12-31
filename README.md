@@ -2,7 +2,7 @@
 
 **Clinton Likuka** — Full Stack Developer, Buea, Cameroon
 
-This repository contains my completed tasks for the Datheon Full Stack Web Development Internship. The internship requires completing at least 2 of the 8 tasks — **this repository currently contains 7 completed tasks, with Task 8 (event website) next.** Tasks 1–4 are complete, self-contained web applications built with semantic HTML5, modern CSS3 and vanilla JavaScript (ES6+). Task 5 is a React + Vite application with unit-tested calculation logic. Task 6 is a Node.js + Express + SQLite booking API where a database `UNIQUE(date, time)` rule makes double booking impossible. Task 7 is a Node.js + Express live poll using Server-Sent Events.
+This repository contains my completed tasks for the Datheon Full Stack Web Development Internship. The internship requires completing at least 2 of the 8 tasks — **all 8 tasks are complete in this repository (8 of 8).** Tasks 1–4 are complete, self-contained web applications built with semantic HTML5, modern CSS3 and vanilla JavaScript (ES6+). Task 5 is a React + Vite application with unit-tested calculation logic. Task 6 is a Node.js + Express + SQLite booking API where a database `UNIQUE(date, time)` rule makes double booking impossible. Task 7 is a Node.js + Express live poll using Server-Sent Events. Task 8 is a Next.js + Supabase event website with limited seats, a waiting list, organiser login and an atomic database seat limit, deployed live.
 
 ## Tasks
 
@@ -15,7 +15,7 @@ This repository contains my completed tasks for the Datheon Full Stack Web Devel
 | 5 | [Finance Dashboard (NorthLedger)](Task-5-Finance-Dashboard/) — React + Vite dashboard: add income/spending, choose a month, balance, category donut chart and entries list. Calculations live in a separate tested `summarise()` function (22 unit tests), data saved in `localStorage`, dark/light mode | ✅ Complete | [northledger-livid.vercel.app](https://northledger-livid.vercel.app) |
 | 6 | [Booking App (SHASHA)](Task-6-Booking-App/) — navy-and-white consultation booking website with its own Node/Express API and SQLite database: free/booked slot grid, book and cancel, every value checked on the server, and a `UNIQUE(date, time)` database rule that makes double booking impossible even when two people book at the same moment (proven by automated tests), dark/light mode, 11 automated tests | ✅ Complete | Run locally (see below) — needs a long-running Node host with a persistent disk, see Task 6 README hosting note |
 | 7 | [Live Poll (LivePulse)](Task-7-Live-Poll/) — voting page where results change on every screen instantly via Server-Sent Events, one vote per browser (cookie), Live/Reconnecting status with automatic recovery, dark/light mode, 8 automated tests | ✅ Complete | Run locally (see below) — SSE needs a long-running Node host, see Task 7 README hosting note |
-| 8 | Event website (Next.js + Supabase, limited seats, waiting list, login, organiser page, Playwright test) | 🔜 Planned (next) | — |
+| 8 | [Event Website (Buea Builders Meetup)](Task-8-Event-Website/) — Next.js + Supabase (PostgreSQL + Auth): public event page with limited seats (30) and waiting list, registration validated on the server, seat limit enforced atomically inside a database function (`register_for_event()` row lock) so concurrent registrations cannot oversell the last seat, Row Level Security, private organiser page behind login + allowlist, Playwright full-journey test, 7 unit tests. Event: Saturday 30 January 2027, 10:00 WAT, Molyko, Buea | ✅ Complete | [buea-builders-meetup.vercel.app](https://buea-builders-meetup.vercel.app) |
 
 ## Folder structure
 
@@ -66,13 +66,23 @@ Datheon_Full_Stack_Web_Development_Internship/
 │   ├── WALKTHROUGH.md               # How the app works, step by step
 │   ├── public/                      # SHASHA booking page (index.html, styles.css, app.js)
 │   └── test/                        # 11 automated tests incl. simultaneous booking race
-└── Task-7-Live-Poll/
-    ├── server.js                    # Express server: vote API + Server-Sent Events stream
-    ├── package.json                 # Express only
-    ├── README.md
+├── Task-7-Live-Poll/
+│   ├── server.js                    # Express server: vote API + Server-Sent Events stream
+│   ├── package.json                 # Express only
+│   ├── README.md
+│   ├── WALKTHROUGH.md               # How the app works, step by step
+│   ├── public/                      # LivePulse page (index.html, styles.css, app.js)
+│   └── test/                        # 8 automated tests incl. kill/restart resilience
+└── Task-8-Event-Website/
+    ├── app/                         # Next.js App Router: public page, /login, /organiser
+    ├── lib/checkRegistration.js     # Server-side validation (pure, unit-tested)
+    ├── lib/supabase/                # Server / browser / middleware Supabase clients
+    ├── supabase/schema.sql          # Tables, RLS policies, atomic registration functions
+    ├── package.json                 # Next.js 15 + React 19 + Supabase + Playwright
+    ├── README.md                    # Setup (Supabase project, schema, organiser, env)
     ├── WALKTHROUGH.md               # How the app works, step by step
-    ├── public/                      # LivePulse page (index.html, styles.css, app.js)
-    └── test/                        # 8 automated tests incl. kill/restart resilience
+    ├── test/                        # 7 unit tests (checkRegistration)
+    └── tests/e2e/                   # Playwright full-journey test
 ```
 
 
@@ -119,6 +129,33 @@ npm test        # 8 automated tests incl. kill/restart resilience
 Phone on the same Wi-Fi: open `http://<your-PC-IP>:3000` on the phone and
 vote — every screen updates instantly.
 
+**Task 8 (Next.js + Supabase event website):** live at
+https://buea-builders-meetup.vercel.app — register for the Buea Builders
+Meetup, or log in as the organiser to manage registrations. To run your
+own copy (full setup in the Task 8 README):
+
+```bash
+cd Task-8-Event-Website
+# 1. Create a free Supabase project, run supabase/schema.sql in its SQL Editor,
+#    add yourself to the organisers table + Authentication users
+# 2. Copy .env.example to .env.local and fill in Project URL + anon key
+npm install
+npm test        # 7 unit tests (checkRegistration)
+npm run dev     # http://localhost:3000
+npm run test:e2e  # Playwright full journey (set E2E_BASE_URL for the live site)
+```
+
+## Submission summary
+
+All **8 of 8** Datheon tasks are complete in this repository (the
+requirement is at least 2 of 8). Live demos: Task 1 portfolio
+(https://101clinton.github.io/developer-portfolio/), Task 5 NorthLedger
+(https://northledger-livid.vercel.app) and Task 8 Buea Builders Meetup
+(https://buea-builders-meetup.vercel.app). Tasks 6 and 7 run locally with
+`npm start` (they need long-running Node hosts — see their README hosting
+notes). Every task folder has its own README with run instructions, and
+Tasks 2–8 include automated tests.
+
 > Note on Task 1 images: the portrait and project-screenshot JPGs are served from the live portfolio site, so the copy in this repository displays exactly like the deployed version. All code, styles and SVG assets are included here in full.
 
 ## Tech used
@@ -130,6 +167,7 @@ vote — every screen updates instantly.
 - **Vitest** — unit tests for pure calculation and validation logic (Task 5)
 - **Node.js + Express + SQLite** — booking API with server-side validation of every value and a `UNIQUE(date, time)` constraint that makes double booking impossible, even under simultaneous requests (Task 6)
 - **Node.js + Express + Server-Sent Events** — vote API with cookie-based one-vote-per-browser, live broadcast to every connected screen, automatic reconnection (Task 7)
+- **Next.js 15 + Supabase (PostgreSQL, Auth, Row Level Security)** — server components/actions, atomic seat-limit database function, organiser allowlist, Playwright end-to-end test (Task 8)
 
 ## Contact
 
