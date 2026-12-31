@@ -60,26 +60,26 @@ button { font: inherit; cursor: pointer; }
 /* ---------- Navbar ---------- */
 .navbar {
   position: sticky; top: 0; z-index: 40;
-  /* Warm sand bar complementing the deep-emerald utility bar above it
-     (Clinton: no stark white navigation bar). */
-  background: var(--sand-2);
+  /* Same forest green (deep emerald) as the utility bar above it
+     (Clinton: second navbar in the same forest green). */
+  background: var(--emerald);
   border-bottom: 2px solid var(--brass-bright);
-  box-shadow: 0 6px 18px rgba(11, 61, 46, .08);
+  box-shadow: 0 6px 18px rgba(11, 61, 46, .18);
 }
 .nav-inner {
   max-width: 1240px; margin: 0 auto; padding: 18px 24px;
   display: flex; align-items: center; gap: 32px;
 }
-.brand { color: var(--emerald); text-decoration: none; flex-shrink: 0; line-height: 1; }
+.brand { color: var(--sand); text-decoration: none; flex-shrink: 0; line-height: 1; }
 .brand-name {
   font-family: var(--serif);
   font-size: 1.72rem; font-weight: 600; letter-spacing: .01em;
 }
-.brand-name em { font-style: italic; color: var(--emerald-2); }
+.brand-name em { font-style: italic; color: var(--brass-bright); }
 .brand-tag {
   display: block; margin-top: 4px;
   font-size: .62rem; letter-spacing: .34em; text-transform: uppercase;
-  color: var(--brass);
+  color: var(--sand-2);
 }
 
 .search { flex: 1; max-width: 480px; margin-left: auto; position: relative; }
@@ -93,17 +93,17 @@ button { font: inherit; cursor: pointer; }
   background: var(--white); color: var(--ink); font: inherit; font-size: .94rem;
 }
 .search input::placeholder { color: #9a958a; }
-.search input:focus { outline: none; border-color: var(--emerald-2); background: var(--white); }
+.search input:focus { outline: none; border-color: var(--brass-bright); background: var(--white); box-shadow: 0 0 0 2px rgba(198, 161, 91, .35); }
 
 .cart-button {
   position: relative; flex-shrink: 0;
   display: flex; align-items: center; gap: 9px;
-  padding: 10px 18px; border: 1px solid var(--emerald); border-radius: 2px;
-  background: transparent; color: var(--emerald);
+  padding: 10px 18px; border: 1px solid var(--sand-2); border-radius: 2px;
+  background: transparent; color: var(--sand);
   font-size: .82rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
-  transition: background .18s, color .18s;
+  transition: background .18s, color .18s, border-color .18s;
 }
-.cart-button:hover { background: var(--emerald); color: var(--sand); }
+.cart-button:hover { background: var(--sand); color: var(--emerald); border-color: var(--sand); }
 .cart-badge {
   position: absolute; top: -8px; right: -8px;
   min-width: 21px; height: 21px; padding: 0 5px;
@@ -169,7 +169,7 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- Filters ---------- */
 .filters {
-  /* Full-width warm-sand navigation band, matching the navbar. */
+  /* Full-width warm-sand category filter band below the hero. */
   margin: 0 auto; padding: 18px max(24px, calc((100% - 1240px) / 2 + 24px));
   display: flex; flex-wrap: wrap; gap: 10px;
   background: var(--sand);
@@ -403,6 +403,9 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 760px) {
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
   .nav-inner { flex-wrap: wrap; gap: 14px; padding: 14px 18px; }
+  /* Basket pinned to the extreme right of the first row, aligned with
+     the search field's right edge below it (Clinton, mobile view). */
+  .cart-button { margin-left: auto; }
   .search { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
   .cart-label { display: none; }
   .hero { padding: 36px 18px 34px; }
