@@ -131,11 +131,27 @@
     <div class="modal-card quick-card">
       <button type="button" class="quick-close" id="quick-close" aria-label="Close product details">✕</button>
       <div class="quick-media"><img id="quick-image" alt=""></div>
+      <!-- Colour variants: 4 options to choose from, filled by
+           renderVariants(). The catalogue has one photo per product,
+           so variants are simulated with CSS colour filters. -->
+      <section class="quick-variants" aria-labelledby="quick-variants-title">
+        <div class="variants-head">
+          <h3 id="quick-variants-title">Choose colour — 4 options</h3>
+          <p class="variant-selected" id="quick-variant-selected" aria-live="polite"></p>
+        </div>
+        <div class="variant-grid" id="quick-variants"></div>
+      </section>
       <p class="card-category" id="quick-category"></p>
-      <h2 id="quick-title"></h2>
+      <h2 id="quick-title" tabindex="-1"></h2>
       <p class="card-rating" id="quick-rating"></p>
       <p class="quick-desc" id="quick-desc"></p>
       <div class="card-foot"><span class="price" id="quick-price"></span><button type="button" class="add-button" id="quick-add">Add to cart</button></div>
+      <!-- Related products: filled by renderRelated() in script.js.
+           Clicking a tile switches this modal to that product. -->
+      <section class="quick-related" aria-labelledby="quick-related-title">
+        <h3 id="quick-related-title">You may also like</h3>
+        <div class="related-grid" id="quick-related"></div>
+      </section>
     </div>
   </div>
 

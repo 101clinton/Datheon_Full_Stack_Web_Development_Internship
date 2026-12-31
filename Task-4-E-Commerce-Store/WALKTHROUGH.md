@@ -7,7 +7,8 @@ Plain-English notes so Clinton can explain and defend this app.
 Two arrays run the whole shop:
 
 - `products` — everything FakeStoreAPI gave us.
-- `cart` — lines of `{ id, qty }`, what the customer chose.
+- `cart` — lines of `{ id, qty, variant }`, what the customer chose
+  (product + chosen colour/finish).
 
 The screen is always a drawing of those arrays. Change an array,
 redraw. That is the same pattern as Task 2 (task list) and Task 3
@@ -25,8 +26,10 @@ redraw. That is the same pattern as Task 2 (task list) and Task 3
 3. **Filter/search/sort** — category chips, the search box and the
    sort menu all narrow the same `products` array. They combine:
    Electronics + "SSD" shows only matching electronics.
-4. **Add** — `addToCart(id)` adds a line, or raises the quantity if
-   the product is already in the cart. One line per product, always.
+4. **Add** — `addToCart(id, variant)` adds a line, or raises the
+   quantity if that product in that colour is already in the cart.
+   One line per product + colour: an Olive backpack and an Original
+   backpack are two lines. Adding from a card defaults to Original.
    A small toast confirms, and the navbar badge counts total units.
 5. **Cart drawer** — `renderCart()` redraws the drawer after every
    change: image, title, unit price × qty = line total, +/− buttons,
@@ -40,13 +43,31 @@ redraw. That is the same pattern as Task 2 (task list) and Task 3
 8. **Checkout** — simulated and labelled as such. It generates an
    order number, shows item count and the real total, then clears
    the cart on screen and in storage.
+9. **Quick view + related products** — clicking a product opens its
+   details with a "You may also like" row of 4 related products:
+   `getRelatedProducts()` takes the same category first (best rated
+   first), never the product itself, and tops up from other
+   categories when a category has fewer than 5 products (jewelery,
+   men's clothing), so there are always 4 choices. Clicking a tile
+   re-runs `openQuickView(id)`, so image, title, rating, description,
+   price and Add to Cart all switch to the new product.
+10. **Colour variants** — inside the quick view the customer
+    chooses from 4 variants before adding.
+    Honest limitation: FakeStoreAPI has one photo per product (only
+    one backpack exists), so the four backpacks are simulated with
+    CSS colour filters on that photo — Original, Midnight, Olive,
+    Burgundy for clothing; finishes (Graphite, Rose Gold, Antique)
+    for jewelery/electronics. The chosen variant is stored on the
+    cart line, shown in the drawer, and its thumbnail wears the
+    colour. Carts saved before variants existed (`{ id, qty }`) load
+    as Original.
 
 ## Defendable decisions
 
 - **Plain JavaScript, not React.** The brief allows either. Vanilla
   keeps all four tasks consistent, needs no build step, and a
   reviewer can open it instantly.
-- **Cart stores only `{ id, qty }`, not whole products.** Prices and
+- **Cart stores only `{ id, qty, variant }`, not whole products.** Prices and
   titles always come fresh from the product data, so the cart can
   never show a stale price.
 - **textContent everywhere.** API text is never injected as HTML.
@@ -68,6 +89,10 @@ redraw. That is the same pattern as Task 2 (task list) and Task 3
    an error with Retry. The page never breaks or fakes products."
 5. *Is checkout real?* — "Simulated, as the brief asks. It confirms
    the order with number and total, then clears the cart."
+6. *Are the colour variants real products?* — "The catalogue has one
+   photo per product, so variants are simulated with CSS filters,
+   exactly how a variant picker behaves: four choices, the selected
+   one is what goes into the cart, each colour its own cart line."
 
 ## 60-second demo order
 

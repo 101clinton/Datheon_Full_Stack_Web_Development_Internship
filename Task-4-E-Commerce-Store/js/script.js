@@ -3,7 +3,9 @@
 
   Two arrays run the whole shop, the same pattern as Task 2 and Task 3:
     products = []   everything the API gave us (rendered as cards)
-    cart     = []   { id, qty } lines the customer chose (saved locally)
+    cart     = []   { id, qty, variant } lines the customer chose
+                    (saved locally; same product in two colours is
+                    two lines, because the variant is part of the key)
 
   Flow: fetchProducts() -> renderProducts() -> addToCart() ->
         renderCart() -> calculateTotal() -> checkout confirmation.
@@ -24,6 +26,43 @@ let activeCategory = "all";
 let searchText = "";
 let sortMode = "featured";
 let quickViewId = null;
+let quickVariant = null;           // selected colour/finish in quick view
+
+// ----- Colour variants (quick view) -----
+// The catalogue has ONE photo per product (there is only one
+// backpack in FakeStoreAPI), so the 4 choices are simulated the way
+// a real store's variant picker works, using CSS colour filters on
+// that one photo. Clothing gets colours; jewelery and electronics
+// get finishes, where a full colour change would look wrong.
+const COLOUR_VARIANTS = [
+  { name: "Original", filter: "none" },
+  { name: "Midnight", filter: "grayscale(0.85) brightness(0.72) contrast(1.15)" },
+  { name: "Olive",    filter: "hue-rotate(195deg) saturate(0.72) brightness(0.94)" },
+  { name: "Burgundy", filter: "hue-rotate(118deg) saturate(0.85) brightness(0.9)" }
+];
+const FINISH_VARIANTS = [
+  { name: "Original",  filter: "none" },
+  { name: "Graphite",  filter: "grayscale(0.9) brightness(0.82) contrast(1.12)" },
+  { name: "Rose Gold", filter: "hue-rotate(-28deg) saturate(1.25) brightness(1.04)" },
+  { name: "Antique",   filter: "sepia(0.55) saturate(0.85) brightness(0.96)" }
+];
+
+// Which variant set (and label) a product uses.
+function getVariantSet(product) {
+  const isClothing = product.category.includes("clothing");
+  return {
+    label: isClothing ? "Colour" : "Finish",
+    variants: isClothing ? COLOUR_VARIANTS : FINISH_VARIANTS
+  };
+}
+
+// The CSS filter for a saved cart line, so the drawer thumbnail
+// shows the colour the customer actually chose.
+function variantFilter(product, variantName) {
+  const match = getVariantSet(product).variants
+    .find((variant) => variant.name === variantName);
+  return match ? match.filter : "none";
+}
 
 // ----- Element shortcuts -----
 const grid = document.getElementById("product-grid");
@@ -227,10 +266,19 @@ function hideStatus() { statusBox.hidden = true; }
 // ============================================================
 
 // Restore the cart so a refresh (or tomorrow) keeps it.
+// Migration: carts saved before variants existed are { id, qty }
+// with no variant — those lines become the Original variant.
 function loadCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(CART_KEY));
-    return Array.isArray(saved) ? saved : [];
+    if (!Array.isArray(saved)) return [];
+    return saved
+      .filter((line) => line && typeof line.id === "number" && line.qty > 0)
+      .map((line) => ({
+        id: line.id,
+        qty: line.qty,
+        variant: line.variant || "Original"
+      }));
   } catch {
     return [];
   }
@@ -244,31 +292,37 @@ function findProduct(id) {
   return products.find((product) => product.id === id);
 }
 
-// Add one unit. Already in cart? Quantity goes up instead of a
-// duplicate line — one line per product, always.
-function addToCart(id) {
-  const line = cart.find((item) => item.id === id);
+// Add one unit. The cart key is product + variant: the same
+// backpack in Olive and in Original are two separate lines, while
+// adding Olive twice just raises that line's quantity. Called from
+// a card (no variant given) it defaults to Original.
+function addToCart(id, variant) {
+  const variantName = variant || "Original";
+  const line = cart.find((item) => item.id === id && item.variant === variantName);
   if (line) line.qty += 1;
-  else cart.push({ id: id, qty: 1 });
+  else cart.push({ id: id, qty: 1, variant: variantName });
   saveCart();
   renderCart();
   const product = findProduct(id);
-  showToast("Added to cart: " + (product ? product.title : "item"));
+  showToast("Added to cart: " + (product ? product.title : "item") +
+    " (" + variantName + ")");
 }
 
-function removeFromCart(id) {
-  cart = cart.filter((item) => item.id !== id);
+function removeFromCart(id, variant) {
+  const variantName = variant || "Original";
+  cart = cart.filter((item) => !(item.id === id && item.variant === variantName));
   saveCart();
   renderCart();
 }
 
 // Change quantity by +1 / -1. Minus at quantity 1 removes the line.
-function updateQuantity(id, delta) {
-  const line = cart.find((item) => item.id === id);
+function updateQuantity(id, delta, variant) {
+  const variantName = variant || "Original";
+  const line = cart.find((item) => item.id === id && item.variant === variantName);
   if (!line) return;
   line.qty += delta;
   if (line.qty <= 0) {
-    removeFromCart(id);
+    removeFromCart(id, variantName);
     return;
   }
   saveCart();
@@ -350,6 +404,8 @@ function buildCartLine(product, line) {
   img.src = product.image;
   img.alt = "";
   img.loading = "lazy";
+  // Thumbnail wears the chosen colour, matching the quick view.
+  img.style.filter = variantFilter(product, line.variant);
   thumb.appendChild(img);
 
   const info = document.createElement("div");
@@ -357,6 +413,10 @@ function buildCartLine(product, line) {
   const title = document.createElement("p");
   title.className = "drawer-item-title";
   title.textContent = product.title;
+  const variantLine = document.createElement("p");
+  variantLine.className = "drawer-item-variant";
+  variantLine.textContent =
+    getVariantSet(product).label + ": " + line.variant;
   const priceLine = document.createElement("p");
   priceLine.className = "drawer-item-price";
   priceLine.textContent = formatPrice(product.price) + " × " + line.qty +
@@ -367,24 +427,26 @@ function buildCartLine(product, line) {
   const minus = document.createElement("button");
   minus.type = "button";
   minus.textContent = "−";
-  minus.setAttribute("aria-label", "Decrease quantity of " + product.title);
-  minus.addEventListener("click", () => updateQuantity(product.id, -1));
+  minus.setAttribute("aria-label",
+    "Decrease quantity of " + product.title + " (" + line.variant + ")");
+  minus.addEventListener("click", () => updateQuantity(product.id, -1, line.variant));
   const amount = document.createElement("span");
   amount.textContent = line.qty;
   const plus = document.createElement("button");
   plus.type = "button";
   plus.textContent = "+";
-  plus.setAttribute("aria-label", "Increase quantity of " + product.title);
-  plus.addEventListener("click", () => updateQuantity(product.id, 1));
+  plus.setAttribute("aria-label",
+    "Increase quantity of " + product.title + " (" + line.variant + ")");
+  plus.addEventListener("click", () => updateQuantity(product.id, 1, line.variant));
   qty.append(minus, amount, plus);
 
-  info.append(title, priceLine, qty);
+  info.append(title, variantLine, priceLine, qty);
 
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "remove-button";
   remove.textContent = "Remove";
-  remove.addEventListener("click", () => removeFromCart(product.id));
+  remove.addEventListener("click", () => removeFromCart(product.id, line.variant));
 
   row.append(thumb, info, remove);
   return row;
@@ -416,12 +478,19 @@ function checkout() {
 //  QUICK VIEW + TOAST (small extras, same data)
 // ============================================================
 
+// Fill the quick view with one product, plus its related row.
+// Called from a card, and again when a related tile is clicked —
+// so switching products is just calling this with the new id.
 function openQuickView(id) {
   const product = findProduct(id);
   if (!product) return;
   quickViewId = id;
+  // Every product opens on its Original colour/finish.
+  quickVariant = getVariantSet(product).variants[0];
   document.getElementById("quick-image").src = product.image;
   document.getElementById("quick-image").alt = product.title;
+  renderVariants(product);
+  applyQuickImage();
   document.getElementById("quick-category").textContent = titleCase(product.category);
   document.getElementById("quick-title").textContent = product.title;
   document.getElementById("quick-rating").textContent =
@@ -429,7 +498,116 @@ function openQuickView(id) {
     " (" + product.rating.count + " reviews)";
   document.getElementById("quick-desc").textContent = product.description;
   document.getElementById("quick-price").textContent = formatPrice(product.price);
+  renderRelated(product);
   quickModal.hidden = false;
+  // The modal scrolls internally; a new product starts at the top.
+  quickModal.querySelector(".quick-card").scrollTop = 0;
+}
+
+// Apply the selected colour/finish to the main photo. The image
+// always stays in its normal front framing, contained in the frame.
+function applyQuickImage() {
+  const img = document.getElementById("quick-image");
+  img.style.filter = quickVariant.filter;
+  img.style.transform = "none";
+  img.style.transformOrigin = "50% 50%";
+}
+
+// Draw the 4 colour/finish choices. Each tile shows the product
+// photo in that variant, so the customer chooses between four
+// backpacks, not between four abstract swatches.
+function renderVariants(product) {
+  const set = getVariantSet(product);
+  document.getElementById("quick-variants-title").textContent =
+    "Choose " + set.label.toLowerCase() + " — 4 options";
+  document.getElementById("quick-variant-selected").textContent =
+    "Selected: " + quickVariant.name;
+
+  const row = document.getElementById("quick-variants");
+  row.replaceChildren();
+  set.variants.forEach((variant) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "variant-tile" + (variant === quickVariant ? " is-selected" : "");
+    tile.setAttribute("aria-pressed", String(variant === quickVariant));
+    tile.setAttribute("aria-label",
+      set.label + " " + variant.name + " — " + product.title);
+
+    const media = document.createElement("span");
+    media.className = "variant-media";
+    const img = document.createElement("img");
+    img.src = product.image;
+    img.alt = "";
+    img.loading = "lazy";
+    img.style.filter = variant.filter;
+    media.appendChild(img);
+
+    const label = document.createElement("span");
+    label.className = "variant-label";
+    label.textContent = variant.name;
+
+    tile.append(media, label);
+    tile.addEventListener("click", () => {
+      quickVariant = variant;
+      applyQuickImage();
+      renderVariants(product); // refresh highlight + "Selected:" line
+    });
+    row.appendChild(tile);
+  });
+}
+
+// Related = same category first (best rated first), never the
+// product itself. Small categories (jewelery and men's clothing
+// have only 4 products, so only 3 others) are topped up with the
+// best-rated products from other categories, so the row always
+// offers at least 4 choices.
+function getRelatedProducts(product, count) {
+  const others = products.filter((item) => item.id !== product.id);
+  const byRating = (a, b) => b.rating.rate - a.rating.rate;
+  const sameCategory = others
+    .filter((item) => item.category === product.category).sort(byRating);
+  const otherCategories = others
+    .filter((item) => item.category !== product.category).sort(byRating);
+  return sameCategory.concat(otherCategories).slice(0, count || 4);
+}
+
+// Draw the "You may also like" tiles. Each tile is a real <button>,
+// so it works with mouse, touch and keyboard alike.
+function renderRelated(product) {
+  const row = document.getElementById("quick-related");
+  row.replaceChildren();
+  getRelatedProducts(product, 4).forEach((item) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "related-tile";
+    tile.setAttribute("aria-label",
+      "View " + item.title + ", " + formatPrice(item.price));
+
+    const media = document.createElement("span");
+    media.className = "related-media";
+    const img = document.createElement("img");
+    img.src = item.image;
+    img.alt = "";
+    img.loading = "lazy";
+    media.appendChild(img);
+
+    const title = document.createElement("span");
+    title.className = "related-title";
+    title.textContent = item.title;
+
+    const price = document.createElement("span");
+    price.className = "related-price";
+    price.textContent = formatPrice(item.price);
+
+    tile.append(media, title, price);
+    tile.addEventListener("click", () => {
+      openQuickView(item.id);
+      // The clicked tile is rebuilt, so move keyboard focus to the
+      // new product's title instead of losing it.
+      document.getElementById("quick-title").focus({ preventScroll: true });
+    });
+    row.appendChild(tile);
+  });
 }
 
 let toastTimer = null;
@@ -472,7 +650,8 @@ quickModal.addEventListener("click", (event) => {
   if (event.target === quickModal) quickModal.hidden = true;
 });
 document.getElementById("quick-add").addEventListener("click", () => {
-  if (quickViewId !== null) addToCart(quickViewId);
+  // The chosen colour goes into the cart with the product.
+  if (quickViewId !== null) addToCart(quickViewId, quickVariant.name);
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {

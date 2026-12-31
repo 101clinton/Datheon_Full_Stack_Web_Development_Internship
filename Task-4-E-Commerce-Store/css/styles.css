@@ -499,7 +499,7 @@ button { font: inherit; cursor: pointer; }
    max-height, which let a tall photo grow the grid row and spill
    over the title, description and price). */
 .quick-card {
-  text-align: left; position: relative; max-width: 520px;
+  text-align: left; position: relative; max-width: 620px;
   padding: 30px 32px 32px;
   display: flex; flex-direction: column;
 }
@@ -523,14 +523,118 @@ button { font: inherit; cursor: pointer; }
   width: 100%; height: 100%;
   min-width: 0; min-height: 0;
   object-fit: contain; display: block;
+  /* Colour changes animate smoothly. */
+  transition: filter .25s ease;
 }
 .quick-card .card-category { margin-bottom: 6px; }
 .quick-card h2 { font-size: 1.35rem; line-height: 1.3; margin-bottom: 8px; }
 .quick-card .card-rating { margin-bottom: 4px; }
 .quick-desc { color: var(--ink-soft); font-size: .95rem; margin: 10px 0 18px; }
 .quick-card .card-foot { margin-top: auto; }
+.quick-card h2:focus { outline: none; }
+
+/* Related products ("You may also like"): four uniform tiles under
+   the price row. Clicking one switches the modal to that product. */
+.quick-related {
+  margin-top: 24px; padding-top: 20px;
+  border-top: 1px solid var(--sand-line);
+}
+.quick-related h3 {
+  font-family: var(--serif); font-weight: 500; font-size: 1.1rem;
+  color: var(--emerald); margin-bottom: 14px;
+}
+.related-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.related-tile {
+  display: flex; flex-direction: column; text-align: left;
+  background: var(--white); border: 1px solid var(--sand-line);
+  border-radius: var(--radius); padding: 8px;
+  transition: border-color .16s, box-shadow .16s;
+}
+.related-tile:hover {
+  border-color: var(--emerald); box-shadow: var(--shadow);
+}
+.related-media {
+  /* Same fixed box for every thumbnail, like the product cards. */
+  display: flex; align-items: center; justify-content: center;
+  height: 92px; margin-bottom: 8px;
+  background: var(--white); overflow: hidden;
+}
+.related-media img {
+  width: 100%; height: 100%; padding: 4px;
+  object-fit: contain; display: block;
+}
+.related-title {
+  font-size: .78rem; line-height: 1.35; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; min-height: 2.7em;
+}
+.related-price {
+  margin-top: 4px; font-size: .86rem; font-weight: 600;
+  color: var(--emerald); font-variant-numeric: tabular-nums;
+}
+
+/* Colour variants: four uniform tiles between the main photo and
+   the details. Selected tile gets the emerald frame on sand, same
+   language as the filter chips. */
+.quick-variants {
+  margin-bottom: 20px; padding-bottom: 20px;
+  border-bottom: 1px solid var(--sand-line);
+}
+.quick-variants h3 {
+  font-family: var(--serif); font-weight: 500; font-size: 1.05rem;
+  color: var(--emerald); margin-bottom: 10px;
+}
+.variants-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.variant-selected {
+  font-size: .82rem; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--brass); margin-bottom: 10px;
+}
+.variant-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.variant-tile {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--white); border: 1px solid var(--sand-line);
+  border-radius: var(--radius); padding: 6px;
+  transition: border-color .16s, box-shadow .16s, background .16s;
+}
+.variant-tile:hover { border-color: var(--emerald-2); }
+.variant-tile.is-selected {
+  border-color: var(--emerald); background: var(--sand);
+  box-shadow: inset 0 0 0 1px var(--emerald);
+}
+.variant-media {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; background: var(--white); overflow: hidden;
+}
+.variant-media { height: 92px; }
+.variant-media img {
+  width: 100%; height: 100%; padding: 4px;
+  object-fit: contain; display: block;
+}
+.variant-label {
+  margin-top: 6px; font-size: .76rem; font-weight: 550;
+  letter-spacing: .05em; color: var(--ink);
+}
+.variant-tile.is-selected .variant-label { color: var(--emerald); font-weight: 700; }
+
+/* Cart drawer: chosen colour/finish under the product title. */
+.drawer-item-variant {
+  font-size: .8rem; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--brass);
+}
 
 @media (max-width: 560px) {
   .quick-card { padding: 24px 20px 24px; }
   .quick-media { height: 220px; padding: 14px; margin-bottom: 16px; }
+  .related-grid { grid-template-columns: repeat(2, 1fr); }
+  .related-media { height: 110px; }
+  .variant-grid { grid-template-columns: repeat(2, 1fr); }
+  .variant-media { height: 104px; }
+  .variant-label { font-size: .72rem; }
 }
