@@ -170,6 +170,28 @@
       </div>
     </section>
 
+    <!--
+      Sky preview (bonus feature): tap a sky to preview it instantly.
+      This is a manual override only — the next successful city search
+      puts the sky back under automatic control of the live weather.
+    -->
+    <section class="sky-preview glass" aria-labelledby="sky-preview-title">
+      <div class="sky-preview-copy">
+        <p class="eyebrow eyebrow-light">Sky preview</p>
+        <h2 id="sky-preview-title">See the sky change</h2>
+        <p class="sky-preview-note">
+          Tap a sky to preview it. Searching a city returns the sky
+          to the live weather automatically.
+        </p>
+      </div>
+      <div class="sky-preview-buttons" role="group" aria-label="Preview a sky">
+        <button type="button" class="sky-button" data-theme="theme-sunny" aria-pressed="true">Sunny</button>
+        <button type="button" class="sky-button" data-theme="theme-rainy" aria-pressed="false">Rainy</button>
+        <button type="button" class="sky-button" data-theme="theme-cloudy" aria-pressed="false">Cloudy</button>
+        <button type="button" class="sky-button" data-theme="theme-night" aria-pressed="false">Night</button>
+      </div>
+    </section>
+
   </main>
 
   <footer class="site-footer">

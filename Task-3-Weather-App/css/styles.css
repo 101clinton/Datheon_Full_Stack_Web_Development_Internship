@@ -295,6 +295,29 @@ h2 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); }
 .forecast-temps span { color: var(--on-glass-muted); }
 .forecast-rain { margin: 4px 0 0; color: var(--on-glass-muted); font-size: .88rem; }
 
+/* Sky preview panel: manual sky buttons (bonus feature) */
+.sky-preview {
+  margin-top: 14px;
+  padding: clamp(20px, 4vw, 30px);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px 28px; flex-wrap: wrap;
+}
+.sky-preview h2 { font-size: clamp(1.35rem, 3.5vw, 1.9rem); }
+.sky-preview-note { margin: 6px 0 0; max-width: 460px; color: var(--on-glass); opacity: .88; }
+.sky-preview-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.sky-button {
+  border: 1px solid var(--glass-line); border-radius: 999px;
+  padding: 11px 22px;
+  background: var(--glass); color: var(--on-glass);
+  font-weight: 700;
+  transition: background .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
+}
+.sky-button:hover { background: var(--glass-strong); transform: translateY(-1px); }
+.sky-button:focus-visible { outline: 3px solid rgba(240, 122, 61, .65); outline-offset: 2px; }
+/* The active sky: burnt-orange, matching the Search button. */
+.sky-button[aria-pressed="true"] {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
 
 .site-footer {
   width: min(1120px, calc(100% - 32px));

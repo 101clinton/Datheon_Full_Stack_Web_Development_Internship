@@ -26,10 +26,35 @@
 const THEMES = ["theme-sunny", "theme-rainy", "theme-cloudy", "theme-night"];
 
 // Switch the whole page background by swapping ONE class on <body>.
+// The sky-preview buttons are kept in sync here, in this ONE place,
+// so the highlighted button always shows the sky actually on screen —
+// whether the theme came from live weather or a manual preview tap.
 function setTheme(themeName) {
   if (!THEMES.includes(themeName)) return;
   document.body.classList.remove(...THEMES);
   document.body.classList.add(themeName);
+
+  document.querySelectorAll(".sky-button").forEach((button) => {
+    button.setAttribute(
+      "aria-pressed",
+      button.dataset.theme === themeName ? "true" : "false"
+    );
+  });
+}
+
+/*
+  Sky preview (bonus feature): the four buttons under the forecast
+  let the user navigate the skies by hand — Sunny, Rainy, Cloudy,
+  Night. Tapping one is a manual override of the background only;
+  the weather data on screen does not change. The next successful
+  city search calls renderCurrentWeather(), which calls setTheme()
+  with the live condition, so automatic control takes over again
+  and the button highlight follows.
+*/
+function wireSkyPreview() {
+  document.querySelectorAll(".sky-button").forEach((button) => {
+    button.addEventListener("click", () => setTheme(button.dataset.theme));
+  });
 }
 
 function showLoading() {
@@ -543,6 +568,10 @@ document.getElementById("search-form").addEventListener("submit", (event) => {
   loadCity(name);
 });
 
+// Sky preview buttons work from the first paint, even while the
+// first weather request is still loading.
+wireSkyPreview();
+
 // First paint: load Buea, Cameroon so reviewers see live data
 // immediately instead of an empty page.
 loadCity("Buea");
@@ -555,6 +584,8 @@ window.SkyCast = {
   renderForecast,
   getWeatherInfo,
   loadCity,
+  setTheme,
+  wireSkyPreview,
   startLiveClock,
   formatClockNow,
 };

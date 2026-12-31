@@ -26,6 +26,7 @@ sky — sunny, rainy, cloudy or night. Buea, Cameroon loads by default.
 | Async `fetch()` with try/catch | `async`/`await` throughout, network failures handled separately |
 | Forecast cards with `Array.map()` | Parallel API arrays zipped, then mapped into card elements |
 | Mobile responsive | Mobile-first layout, glass cards, tested at phone width |
+| Bonus: sky preview | "See the sky change" panel under the forecast: Sunny / Rainy / Cloudy / Night buttons preview each sky instantly; the next city search returns the sky to live-weather control |
 
 ## Why Open-Meteo (and not OpenWeatherMap)?
 

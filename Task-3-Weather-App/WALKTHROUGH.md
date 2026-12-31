@@ -62,6 +62,13 @@ and recolours the whole page to match the sky.
    — `theme-sunny`, `theme-rainy`, `theme-cloudy` or
    `theme-night` — and CSS variables recolour the gradient,
    the sun/moon orb and the glass cards together.
+   Bonus: the **"See the sky change"** panel under the forecast
+   lets the user preview all four skies by hand (Sunny / Rainy /
+   Cloudy / Night buttons). That is a manual override of the
+   background only — the next successful city search hands the
+   sky back to the live weather, and the highlighted button
+   always matches the sky on screen because `setTheme()` syncs
+   the buttons every time it runs.
 
 8. **If the internet fails**, the `catch` block shows a different
    message ("Could not reach the weather service...") because
