@@ -81,10 +81,16 @@ so a reviewer sees live data immediately instead of an empty page.
   so raw surface pressure reads ~920 hPa and looks broken.
   Sea-level-adjusted pressure (~1015 hPa) is the standard value
   weather services report, so that is what we show.
-- **Local times formatted by hand.** The API returns times already
-  in the city's timezone, like `2026-12-31T10:15`. Formatting the
-  clock part directly stops the browser shifting it into the
-  visitor's timezone — Tokyo must show Tokyo time.
+- **Local time is a live clock, not the API timestamp.** The API's
+  `current.time` is when the weather was observed, rounded to
+  15 minutes (like `10:15`), so showing it looks frozen. Instead
+  `startLiveClock()` takes the city's timezone (e.g. `Africa/Douala`
+  for Buea, `Europe/London` for London) and uses
+  `Intl.DateTimeFormat` with that `timeZone`, updating every second
+  with `setInterval`. Searching a new city clears the old interval
+  and restarts in the new timezone — Tokyo shows Tokyo time, ticking.
+  Sunrise/sunset times are still formatted by hand from the API's
+  local-time strings so the browser never shifts them.
 - **Previous data survives errors.** A failed search only adds an
   error box; it never clears good weather already on screen.
 

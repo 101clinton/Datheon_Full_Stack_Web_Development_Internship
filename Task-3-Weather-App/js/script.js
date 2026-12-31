@@ -294,6 +294,91 @@ function pressureNote(hPa) {
   return "Steady";
 }
 
+/*
+  Live local clock for the displayed city.
+
+  IMPORTANT: the API's current.time is the time the weather was
+  OBSERVED, rounded to a 15-minute step (for example 10:15). Showing
+  that as "local time" looks frozen and disagrees with a real clock.
+  So instead we take the city's timezone (for example
+  "Africa/Douala" for Buea, "Europe/London" for London) and let the
+  browser compute the true current time in that timezone, updating
+  every second. Searching a new city restarts the clock in the new
+  timezone; the old interval is always cleared first, so intervals
+  never stack up.
+*/
+let clockTimer = null;
+let clockTimeZone = null;
+let clockUtcOffsetSeconds = null;
+
+function formatClockNow() {
+  const now = new Date();
+
+  // Preferred path: the browser knows every timezone by name,
+  // including daylight-saving changes.
+  if (clockTimeZone) {
+    try {
+      const time = new Intl.DateTimeFormat("en-GB", {
+        timeZone: clockTimeZone,
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      }).format(now);
+      const date = new Intl.DateTimeFormat("en-GB", {
+        timeZone: clockTimeZone,
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      }).format(now);
+      return `Local time ${time.toUpperCase()} · ${date}`;
+    } catch (error) {
+      // Unknown timezone name: fall through to the offset path below.
+      clockTimeZone = null;
+    }
+  }
+
+  // Fallback: shift UTC by the city's offset from the API, then read
+  // the UTC fields of the shifted time. Still ticks every second.
+  if (clockUtcOffsetSeconds !== null && clockUtcOffsetSeconds !== undefined) {
+    const shifted = new Date(now.getTime() + clockUtcOffsetSeconds * 1000);
+    const time = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "UTC",
+      hour: "numeric",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true,
+    }).format(shifted);
+    const date = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "UTC",
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    }).format(shifted);
+    return `Local time ${time.toUpperCase()} · ${date}`;
+  }
+
+  return "Local time —";
+}
+
+function tickClock() {
+  document.getElementById("local-time").textContent = formatClockNow();
+}
+
+function startLiveClock(place, data) {
+  // Forecast response timezone wins; geocoding timezone is backup.
+  clockTimeZone = (data && data.timezone) || (place && place.timezone) || null;
+  clockUtcOffsetSeconds =
+    data && data.utc_offset_seconds !== undefined
+      ? data.utc_offset_seconds
+      : null;
+
+  // Restart cleanly on every city change: never two intervals.
+  if (clockTimer !== null) clearInterval(clockTimer);
+  tickClock();
+  clockTimer = setInterval(tickClock, 1000);
+}
+
 /* ------------------------------------------------------------------ */
 /* 5. Rendering: putting the data on the page                          */
 /* ------------------------------------------------------------------ */
@@ -310,8 +395,9 @@ function renderCurrentWeather(data, place) {
   document.getElementById("city-name").textContent = place.name;
   document.getElementById("country-name").textContent =
     [place.admin1, place.country].filter(Boolean).join(", ");
-  document.getElementById("local-time").textContent =
-    `Local time ${formatLocalTime(current.time)}`;
+  // Live ticking clock in this city's timezone (not the API's
+  // 15-minute observation timestamp — see startLiveClock above).
+  startLiveClock(place, data);
   document.getElementById("temperature").textContent =
     Math.round(current.temperature_2m);
   document.getElementById("condition").textContent = info.label;
@@ -469,4 +555,6 @@ window.SkyCast = {
   renderForecast,
   getWeatherInfo,
   loadCity,
+  startLiveClock,
+  formatClockNow,
 };
