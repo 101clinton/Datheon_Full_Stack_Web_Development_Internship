@@ -3,7 +3,7 @@
 **Datheon Full Stack Web Development Internship · Task 3**
 Built by **Clinton Likuka**, Full Stack Developer, Buea, Cameroon.
 
-Search any city in the world and see its live weather: temperature,
+Search any town, village or city in the world and see its live weather: temperature,
 conditions with a dynamic icon, feels-like temperature, local time,
 humidity, wind speed and direction, atmospheric pressure, sunrise and
 sunset, and a 5-day forecast. The page background changes with the
@@ -13,7 +13,7 @@ sky — sunny, rainy, cloudy or night. Buea, Cameroon loads by default.
 
 | Brief requirement | How SkyCast does it |
 | --- | --- |
-| Search any global city | Open-Meteo geocoding: city name → coordinates |
+| Search any global city | Place search merges Open-Meteo geocoding (cities) with Photon/OpenStreetMap (small towns and villages), with a suggestions dropdown — e.g. Molyko, Mile 16 and Muea inside Buea all work |
 | Current temperature | Hero card, rounded °C, plus feels-like |
 | Conditions with dynamic icons | WMO weather code → label + inline SVG icon (sun, cloud, rain, snow, storm, fog, moon) |
 | Humidity | Metric card with a plain-English note |
@@ -21,7 +21,7 @@ sky — sunny, rainy, cloudy or night. Buea, Cameroon loads by default.
 | Atmospheric pressure | Metric card, sea-level pressure in hPa |
 | 5-day forecast | 5 cards (Today + next 4 days): condition, high/low, rain chance |
 | Loading spinner | Shown during every fetch; search button disabled meanwhile |
-| Invalid city errors | Friendly "City not found" message; previous weather stays visible |
+| Invalid city errors | Friendly "Place not found" message with guidance (add the city/country); previous weather stays visible |
 | Dynamic background | Sunny / rainy / cloudy / night gradient from live condition + day/night |
 | Async `fetch()` with try/catch | `async`/`await` throughout, network failures handled separately |
 | Forecast cards with `Array.map()` | Parallel API arrays zipped, then mapped into card elements |
@@ -37,12 +37,22 @@ here could be copied and abused by anyone.
 [Open-Meteo](https://open-meteo.com/) is free and needs **no API key**,
 while providing everything the brief asks for.
 
-## How it works: two API calls
+## How it works: place search, then weather
 
-1. **Geocoding** — city name → latitude / longitude / timezone
+1. **Place search** — typed name → matching places with coordinates.
+   Two free, keyless sources are merged and deduped, because no
+   single one lists everywhere: Open-Meteo geocoding knows cities,
+   while Photon (built on OpenStreetMap) knows small towns and
+   villages. For example, Open-Meteo returns nothing for "Molyko",
+   but Photon returns *Molyko, Buea, Southwest, Cameroon*.
+   As the user types, matches appear in a suggestions dropdown
+   (debounced, keyboard navigable) so the exact village can be
+   picked. Businesses/landmarks from Photon are filtered out —
+   only place-like results are kept.
 
    ```text
-   https://geocoding-api.open-meteo.com/v1/search?name=Buea&count=1&language=en&format=json
+   https://geocoding-api.open-meteo.com/v1/search?name=Buea&count=5&language=en&format=json
+   https://photon.komoot.io/api/?q=Molyko&limit=8&lang=en
    ```
 
 2. **Forecast** — coordinates → current weather + 5-day forecast
@@ -62,7 +72,8 @@ reported value (raw surface pressure in mountainous Buea reads
 ~920 hPa, which looks like an error).
 
 The JavaScript is organised as small named functions a reviewer can
-follow: `searchCity()`, `fetchWeather()`, `getWeatherInfo()`,
+follow: `searchPlaces()` (merging `searchOpenMeteo()` and
+`searchPhoton()`), `fetchWeather()`, `getWeatherInfo()`,
 `renderCurrentWeather()`, `renderForecast()`, `showLoading()` /
 `hideLoading()`, `showError()`, and `loadCity()` conducting the flow.
 User and API text is inserted with `textContent`, never `innerHTML`,
@@ -91,14 +102,15 @@ No build step, no dependencies, no API key. Open `index.html` in a
 browser (internet required for live data), or use the VS Code
 **Live Server** extension.
 
-Try: `Buea`, `Douala`, `London`, `Tokyo` — then try a made-up city
+Try: `Molyko`, `Mile 16`, `Muea`, `Buea`, `Douala`, `London`,
+`Tokyo` — then try a made-up place
 to see the error handling.
 
 ## Tech
 
 HTML5 · CSS3 (custom properties, Grid, Flexbox, backdrop-filter) ·
 JavaScript ES6+ (`async`/`await`, `fetch`, `Array.map()`) ·
-Open-Meteo API · Inline SVG icons
+Open-Meteo API · Photon/OpenStreetMap place search · Inline SVG icons
 
 ## Contact
 
@@ -108,3 +120,4 @@ Open-Meteo API · Inline SVG icons
 - Email: clintonlikuka@gmail.com
 
 Weather data by [Open-Meteo](https://open-meteo.com/).
+Place search by [Photon](https://photon.komoot.io/) / OpenStreetMap contributors.

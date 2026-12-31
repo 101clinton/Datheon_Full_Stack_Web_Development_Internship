@@ -2,10 +2,18 @@
   SkyCast — Datheon Task 3: live weather app.
 
   How the whole app works, in one paragraph:
-  The user types a city name. We make TWO calls to Open-Meteo
-  (free, and no API key, so no secret ever sits in this public repo):
-    1. searchCity(name)      city name  -> latitude / longitude
+  The user types a place name — a city, a town, or a small village.
+  We find its coordinates, then fetch its weather:
+    1. searchPlaces(name)    place name -> matching places
     2. fetchWeather(lat,lon) coordinates -> current weather + forecast
+  Place search asks TWO free, keyless sources and merges them:
+  Open-Meteo geocoding knows cities well, and Photon (built on
+  OpenStreetMap) knows small towns and villages — for example
+  Molyko, Mile 16 and Muea inside Buea, Cameroon, which Open-Meteo
+  geocoding does not list at all. No API key anywhere, so no secret
+  ever sits in this public repo. Matching places appear as
+  suggestions under the search bar, so the user picks the exact
+  village, not just a city with a similar name.
   Then renderCurrentWeather() fills the big card and the metric boxes,
   renderForecast() builds the 5 forecast cards with Array.map(), and
   the page background changes to match the sky: sunny, rainy,
@@ -217,16 +225,68 @@ function iconSvg(iconName, className) {
 /* ------------------------------------------------------------------ */
 
 /*
-  Call 1 — geocoding: turn a city name into coordinates.
-  Returns the place object { name, country, latitude, longitude,
-  timezone }, or null when Open-Meteo knows no city with that name.
-  Throws when the network itself fails, so the caller can show a
-  different message for "no such city" vs "no connection".
+  Call 1 — place search: turn a typed name into coordinates.
+
+  Why TWO sources? Open-Meteo geocoding is excellent for cities,
+  but it does not list small towns and villages. Searching
+  "Molyko" (a quarter/village inside Buea, Cameroon) returns no
+  results there at all. Photon, a free geocoder built on
+  OpenStreetMap, DOES know Molyko, Mile 16, Muea and thousands of
+  other villages, because local people mapped them.
+
+  So searchPlaces() asks both, merges the answers into one list of
+  normalised place objects, removes duplicates, and puts exact
+  name matches first. Every place looks the same to the rest of
+  the app, whichever source found it:
+    { name, displayName, detail, label,
+      latitude, longitude, timezone, source }
+  Example: name "Molyko", displayName "Molyko, Buea",
+  detail "Southwest, Cameroon",
+  label "Molyko, Buea, Southwest, Cameroon".
 */
-async function searchCity(name) {
+
+// Photon sometimes returns a country in its local language
+// ("Cameroun"). The country code lets the browser translate it
+// to English ("Cameroon") with no lookup table of our own.
+function englishCountry(country, countryCode) {
+  if (countryCode) {
+    try {
+      const name = new Intl.DisplayNames(["en"], { type: "region" })
+        .of(countryCode.toUpperCase());
+      if (name) return name;
+    } catch (error) {
+      // Unknown code: keep the name the API gave us.
+    }
+  }
+  return country || "";
+}
+
+// Build the display strings once, here, so rendering stays simple.
+function makePlace({ name, city, region, country, latitude, longitude, timezone, source }) {
+  const displayName =
+    city && city.toLowerCase() !== name.toLowerCase()
+      ? `${name}, ${city}`
+      : name;
+  const detail = [region, country].filter(Boolean).join(", ");
+  const label = [displayName, region, country].filter(Boolean).join(", ");
+  return {
+    name,
+    displayName,
+    detail,
+    label,
+    latitude,
+    longitude,
+    timezone: timezone || null,
+    source,
+  };
+}
+
+// Source A: Open-Meteo geocoding. Strong on cities and towns,
+// and it also returns each place's timezone.
+async function searchOpenMeteo(name) {
   const url =
     "https://geocoding-api.open-meteo.com/v1/search" +
-    `?name=${encodeURIComponent(name)}&count=1&language=en&format=json`;
+    `?name=${encodeURIComponent(name)}&count=5&language=en&format=json`;
 
   const response = await fetch(url);
   if (!response.ok) {
@@ -234,9 +294,126 @@ async function searchCity(name) {
   }
 
   const data = await response.json();
-  // Unknown cities come back with NO "results" key at all.
-  if (!data.results || data.results.length === 0) return null;
-  return data.results[0];
+  // Unknown places come back with NO "results" key at all.
+  if (!data.results) return [];
+
+  return data.results.map((result) =>
+    makePlace({
+      name: result.name,
+      city: null,
+      region: result.admin1,
+      country: englishCountry(result.country, result.country_code),
+      latitude: result.latitude,
+      longitude: result.longitude,
+      timezone: result.timezone,
+      source: "open-meteo",
+    })
+  );
+}
+
+/*
+  Source B: Photon (OpenStreetMap). Strong on villages, quarters
+  and neighbourhoods. Photon also returns businesses and landmarks
+  (a stadium, a hospital, a road), so we keep only place-like
+  results: osm_key "place" (city, town, village, hamlet, suburb,
+  locality...) or a place-like type. Weather for "Molyko Stadium"
+  is really weather for Molyko, and the village itself is in the
+  list anyway.
+  Note Photon coordinates are [longitude, latitude] — the opposite
+  order from most APIs. Getting that backwards would put Molyko
+  in the ocean, so it is spelled out below.
+*/
+const PHOTON_PLACE_TYPES = ["city", "district", "locality", "county", "state", "country"];
+
+async function searchPhoton(name) {
+  const url =
+    "https://photon.komoot.io/api/" +
+    `?q=${encodeURIComponent(name)}&limit=8&lang=en`;
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Photon failed with status ${response.status}`);
+  }
+
+  const data = await response.json();
+  const features = (data && data.features) || [];
+
+  return features
+    .filter((feature) => {
+      const props = feature.properties || {};
+      return (
+        props.name &&
+        feature.geometry &&
+        Array.isArray(feature.geometry.coordinates) &&
+        (props.osm_key === "place" || PHOTON_PLACE_TYPES.includes(props.type))
+      );
+    })
+    .map((feature) => {
+      const props = feature.properties;
+      const [longitude, latitude] = feature.geometry.coordinates;
+      return makePlace({
+        name: props.name,
+        city: props.city || props.district || null,
+        region: props.state || props.county || null,
+        country: englishCountry(props.country, props.countrycode),
+        latitude,
+        longitude,
+        timezone: null, // forecast response supplies it (timezone=auto)
+        source: "photon",
+      });
+    });
+}
+
+/*
+  Merge both sources into one clean list.
+  Promise.allSettled means one source being down does not kill the
+  search — the other source can still answer. Only if BOTH fail
+  do we throw, so the caller can say "no connection" instead of
+  the misleading "place not found".
+*/
+async function searchPlaces(name) {
+  const [openMeteo, photon] = await Promise.allSettled([
+    searchOpenMeteo(name),
+    searchPhoton(name),
+  ]);
+
+  if (openMeteo.status === "rejected" && photon.status === "rejected") {
+    throw new Error("Both place-search services failed");
+  }
+
+  const merged = [
+    ...(openMeteo.status === "fulfilled" ? openMeteo.value : []),
+    ...(photon.status === "fulfilled" ? photon.value : []),
+  ];
+
+  // Dedupe: same name at (nearly) the same spot from both sources
+  // is one place. Coordinates rounded to 2 decimals ≈ 1 km.
+  const seen = new Set();
+  const unique = merged.filter((place) => {
+    const key =
+      `${place.name.toLowerCase()}|` +
+      `${place.latitude.toFixed(2)}|${place.longitude.toFixed(2)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  // Exact name matches first: typing "Molyko" should surface the
+  // village Molyko above "Molyko Avenue" style near-matches.
+  const wanted = name.split(",")[0].trim().toLowerCase();
+  unique.sort((a, b) => {
+    const aExact = a.name.toLowerCase() === wanted ? 0 : 1;
+    const bExact = b.name.toLowerCase() === wanted ? 0 : 1;
+    return aExact - bExact;
+  });
+
+  return unique.slice(0, 8);
+}
+
+// Kept for compatibility: first matching place, or null.
+async function searchCity(name) {
+  const places = await searchPlaces(name);
+  return places.length > 0 ? places[0] : null;
 }
 
 /*
@@ -417,8 +594,12 @@ function renderCurrentWeather(data, place) {
   const current = data.current;
   const info = getWeatherInfo(current.weather_code, current.is_day);
 
-  document.getElementById("city-name").textContent = place.name;
+  // "Molyko, Buea" for a village, plain "London" for a city,
+  // with region + country underneath: "Southwest, Cameroon".
+  document.getElementById("city-name").textContent =
+    place.displayName || place.name;
   document.getElementById("country-name").textContent =
+    place.detail ||
     [place.admin1, place.country].filter(Boolean).join(", ");
   // Live ticking clock in this city's timezone (not the API's
   // 15-minute observation timestamp — see startLiveClock above).
@@ -517,30 +698,23 @@ function renderForecast(daily) {
 /* ------------------------------------------------------------------ */
 
 /*
-  loadCity() is the conductor:
-    spinner ON -> geocode -> forecast -> render -> spinner OFF.
+  loadPlace() shows weather for ONE chosen place:
+    spinner ON -> forecast -> render -> spinner OFF.
   The finally block guarantees the spinner stops even when
   something fails. On any failure the previous weather stays
   visible and only the error box appears.
 */
-async function loadCity(name) {
+async function loadPlace(place) {
   showLoading();
   hideError();
+  hideSuggestions();
 
   try {
-    const place = await searchCity(name);
-
-    if (!place) {
-      showError(
-        `City not found: “${name}”. Check the spelling and try again — ` +
-          "for example, “Buea”."
-      );
-      return;
-    }
-
     const weather = await fetchWeather(place.latitude, place.longitude);
     renderCurrentWeather(weather, place);
     renderForecast(weather.daily);
+    // Show exactly which place is on screen, e.g. "Molyko, Buea".
+    document.getElementById("city-input").value = place.displayName;
   } catch (error) {
     // Network down, API unreachable, bad response — one calm message.
     console.error("SkyCast could not load weather:", error);
@@ -553,6 +727,200 @@ async function loadCity(name) {
   }
 }
 
+/*
+  loadCity(name) searches by typed name. Rules:
+    - No match in either source -> friendly "not found" guidance.
+    - One match, or an exact name match -> load it directly.
+      (Typing "Molyko" loads the village Molyko immediately.)
+    - Several different places, none exact -> show the suggestions
+      list and let the user pick, instead of guessing wrong.
+*/
+async function loadCity(name) {
+  showLoading();
+  hideError();
+
+  let places;
+  try {
+    places = await searchPlaces(name);
+  } catch (error) {
+    console.error("SkyCast could not search places:", error);
+    showError(
+      "Could not reach the weather service. " +
+        "Check your internet connection and try again."
+    );
+    hideLoading();
+    return;
+  }
+  hideLoading();
+
+  if (places.length === 0) {
+    showError(
+      `Place not found: “${name}”. Check the spelling, or add the ` +
+        "city or country — for example, “Molyko, Buea”."
+    );
+    return;
+  }
+
+  const wanted = name.split(",")[0].trim().toLowerCase();
+  const exact = places.find((place) => place.name.toLowerCase() === wanted);
+
+  if (exact || places.length === 1) {
+    await loadPlace(exact || places[0]);
+    return;
+  }
+
+  // Ambiguous: several places, none an exact match. Ask, don't guess.
+  renderSuggestions(places);
+  showError(
+    `Several places match “${name}”. Pick the exact one from the list.`
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Suggestions dropdown: pick the exact town or village             */
+/* ------------------------------------------------------------------ */
+
+/*
+  As the user types (3+ characters), matching places appear under
+  the search bar: "Molyko, Buea — Southwest, Cameroon". Clicking
+  one, or arrowing to it and pressing Enter, loads that exact
+  place. Typing is debounced (we wait ~400 ms after the last
+  keystroke) so we never spam the free search services.
+*/
+let suggestionPlaces = [];
+let activeSuggestion = -1;
+let suggestionTimer = null;
+let suggestionRequest = 0; // guards against slow, stale responses
+
+function hideSuggestions() {
+  const list = document.getElementById("suggestions");
+  list.hidden = true;
+  list.replaceChildren();
+  suggestionPlaces = [];
+  activeSuggestion = -1;
+  const input = document.getElementById("city-input");
+  input.setAttribute("aria-expanded", "false");
+  input.removeAttribute("aria-activedescendant");
+}
+
+function setActiveSuggestion(index) {
+  activeSuggestion = index;
+  const items = document.querySelectorAll(".suggestion");
+  items.forEach((item, i) => {
+    item.classList.toggle("suggestion-active", i === index);
+    item.setAttribute("aria-selected", i === index ? "true" : "false");
+  });
+  const input = document.getElementById("city-input");
+  if (index >= 0 && items[index]) {
+    input.setAttribute("aria-activedescendant", items[index].id);
+    items[index].scrollIntoView({ block: "nearest" });
+  } else {
+    input.removeAttribute("aria-activedescendant");
+  }
+}
+
+function renderSuggestions(places) {
+  const list = document.getElementById("suggestions");
+  suggestionPlaces = places;
+  activeSuggestion = -1;
+
+  if (places.length === 0) {
+    hideSuggestions();
+    return;
+  }
+
+  const items = places.map((place, index) => {
+    const item = document.createElement("li");
+    item.className = "suggestion";
+    item.id = `suggestion-${index}`;
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", "false");
+
+    const name = document.createElement("span");
+    name.className = "suggestion-name";
+    name.textContent = place.displayName;
+
+    const detail = document.createElement("span");
+    detail.className = "suggestion-detail";
+    detail.textContent = place.detail;
+
+    item.append(name, detail);
+    // mousedown (not click) so the pick lands before the input
+    // loses focus and the list would close.
+    item.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+      loadPlace(place);
+    });
+    return item;
+  });
+
+  list.replaceChildren(...items);
+  list.hidden = false;
+  document.getElementById("city-input").setAttribute("aria-expanded", "true");
+}
+
+function wireSuggestions() {
+  const input = document.getElementById("city-input");
+
+  input.addEventListener("input", () => {
+    const query = input.value.trim();
+    clearTimeout(suggestionTimer);
+
+    if (query.length < 3) {
+      hideSuggestions();
+      return;
+    }
+
+    // Debounce: only search when typing pauses. Fair use of the
+    // free services, and fewer flickering half-typed results.
+    const request = ++suggestionRequest;
+    suggestionTimer = setTimeout(async () => {
+      try {
+        const places = await searchPlaces(query);
+        // A newer keystroke already started another search:
+        // this response is stale, ignore it.
+        if (request !== suggestionRequest) return;
+        if (document.activeElement === input) renderSuggestions(places);
+      } catch (error) {
+        // Suggestions are a helper, not the main path: stay quiet
+        // here; pressing Search will surface any real problem.
+        if (request === suggestionRequest) hideSuggestions();
+      }
+    }, 400);
+  });
+
+  // Keyboard: arrows move, Enter picks the highlighted place,
+  // Escape closes the list.
+  input.addEventListener("keydown", (event) => {
+    if (suggestionPlaces.length === 0) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveSuggestion(
+        Math.min(activeSuggestion + 1, suggestionPlaces.length - 1)
+      );
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveSuggestion(Math.max(activeSuggestion - 1, -1));
+    } else if (event.key === "Enter" && activeSuggestion >= 0) {
+      event.preventDefault();
+      loadPlace(suggestionPlaces[activeSuggestion]);
+    } else if (event.key === "Escape") {
+      hideSuggestions();
+    }
+  });
+
+  // Close when focus leaves the search area entirely.
+  document
+    .querySelector(".search-wrap")
+    .addEventListener("focusout", (event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) {
+        // Small delay so a mousedown pick can complete first.
+        setTimeout(hideSuggestions, 120);
+      }
+    });
+}
+
 // Search form: read the input, guard against empty searches, load.
 document.getElementById("search-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -560,8 +928,14 @@ document.getElementById("search-form").addEventListener("submit", (event) => {
   const name = input.value.trim();
 
   if (!name) {
-    showError("Type a city name first — for example, “Buea”.");
+    showError("Type a town, village or city first — for example, “Molyko, Buea”.");
     input.focus();
+    return;
+  }
+
+  // A highlighted suggestion wins over re-searching the typed text.
+  if (activeSuggestion >= 0 && suggestionPlaces[activeSuggestion]) {
+    loadPlace(suggestionPlaces[activeSuggestion]);
     return;
   }
 
@@ -572,6 +946,9 @@ document.getElementById("search-form").addEventListener("submit", (event) => {
 // first weather request is still loading.
 wireSkyPreview();
 
+// Suggestions dropdown: towns and villages appear as the user types.
+wireSuggestions();
+
 // First paint: load Buea, Cameroon so reviewers see live data
 // immediately instead of an empty page.
 loadCity("Buea");
@@ -579,6 +956,11 @@ loadCity("Buea");
 // Exposed for testing and for Clinton to explore in the console.
 window.SkyCast = {
   searchCity,
+  searchPlaces,
+  searchOpenMeteo,
+  searchPhoton,
+  loadPlace,
+  renderSuggestions,
   fetchWeather,
   renderCurrentWeather,
   renderForecast,

@@ -28,7 +28,7 @@ and recolours the whole page to match the sky.
    returns London's latitude, longitude, country and timezone.
    If the city does not exist, Open-Meteo returns no `results`,
    `searchCity` returns `null`, and the app shows
-   "City not found" — **while keeping the previous city's weather
+   "Place not found" — **while keeping the previous city's weather
    on screen**. A typo should never blank the page.
 
 4. **Call 2 — `fetchWeather(latitude, longitude)`.**
@@ -100,6 +100,30 @@ so a reviewer sees live data immediately instead of an empty page.
   local-time strings so the browser never shifts them.
 - **Previous data survives errors.** A failed search only adds an
   error box; it never clears good weather already on screen.
+
+
+## Small towns and villages (Molyko, Mile 16, Muea)
+
+Open-Meteo geocoding only lists larger places: searching "Molyko"
+there returns no results at all, even though Molyko is a real
+village/quarter inside Buea. So `searchPlaces()` asks a second
+free, keyless source as well — **Photon**, built on OpenStreetMap,
+where local people have mapped small villages. Photon returns
+*Molyko, Buea, Southwest, Cameroon* with exact coordinates, and
+the same for Mile 16 and Muea.
+
+Both answers are merged, deduped, and exact name matches are put
+first. Photon also returns businesses and landmarks (Molyko
+Stadium, a hospital), so only place-like results are kept.
+As the user types, matches appear in a suggestions dropdown
+(debounced ~400 ms, arrow keys + Enter work), so the exact
+village can be picked. If several different places match and
+none is exact, the app asks the user to pick instead of guessing.
+The error message only appears when **neither** source knows the
+place, and it suggests adding the city or country, e.g.
+"Molyko, Buea". One honest limit: a village nobody has mapped in
+OpenStreetMap yet still will not be found — no search can invent
+coordinates for it.
 
 ## Five questions a reviewer may ask — and short answers
 

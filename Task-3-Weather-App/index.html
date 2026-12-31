@@ -33,23 +33,37 @@
       <p class="eyebrow">Live weather, anywhere on Earth</p>
       <h1 id="page-title">What is the sky doing?</h1>
       <p class="hero-copy">
-        Search any city in the world for its temperature, conditions,
-        humidity, wind, pressure and a five-day forecast.
+        Search any town, village or city in the world for its
+        temperature, conditions, humidity, wind, pressure and a
+        five-day forecast.
       </p>
 
-      <!-- Search: wired in js/script.js. -->
-      <form class="search-bar" id="search-form" role="search">
-        <label class="sr-only" for="city-input">City name</label>
-        <input
-          id="city-input"
-          name="city"
-          type="search"
-          placeholder="Try Buea, Douala, London, Tokyo…"
-          autocomplete="off"
-          aria-describedby="search-hint">
-        <button type="submit" id="search-button">Search</button>
-      </form>
+      <!--
+        Search: wired in js/script.js. As the user types, matching
+        towns, villages and cities appear in the suggestions list
+        below the bar, so even a small village can be picked exactly.
+      -->
+      <div class="search-wrap">
+        <form class="search-bar" id="search-form" role="search">
+          <label class="sr-only" for="city-input">Town, village or city name</label>
+          <input
+            id="city-input"
+            name="city"
+            type="search"
+            placeholder="Try Molyko, Buea, London, Tokyo…"
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="suggestions"
+            aria-autocomplete="list"
+            aria-describedby="search-hint">
+          <button type="submit" id="search-button">Search</button>
+        </form>
+        <ul class="suggestions" id="suggestions" role="listbox"
+            aria-label="Matching places" hidden></ul>
+      </div>
       <p class="search-hint" id="search-hint">
+        Try a town, village or city — e.g. “Molyko, Buea”.
         Live weather, updated on every search.
       </p>
 

@@ -196,6 +196,29 @@ h2 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); }
 .search-bar:focus-within { box-shadow: 0 0 0 4px rgba(240, 122, 61, .45), var(--shadow); }
 .search-hint { margin: 10px 4px 0; color: var(--text-muted); font-size: .9rem; }
 
+/* Place suggestions: dropdown under the search bar, so a small
+   town or village can be picked exactly, e.g. "Molyko, Buea,
+   Southwest, Cameroon". Positioned against .search-wrap. */
+.search-wrap { position: relative; }
+.suggestions {
+  position: absolute; z-index: 20;
+  top: calc(100% + 8px); left: 0; right: 0;
+  margin: 0; padding: 6px; list-style: none;
+  border: 1px solid var(--glass-line); border-radius: 20px;
+  background: rgba(255, 250, 240, .97);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  max-height: 320px; overflow-y: auto;
+}
+.suggestions[hidden] { display: none; }
+.suggestion {
+  padding: 11px 14px; border-radius: 14px;
+  cursor: pointer; line-height: 1.35;
+}
+.suggestion-name { display: block; font-weight: 700; }
+.suggestion-detail { display: block; font-size: .86rem; color: #7a6a58; }
+.suggestion:hover, .suggestion-active { background: rgba(240, 122, 61, .16); }
+
 /* Loading + error states */
 .status {
   display: flex; align-items: center; gap: 12px;
