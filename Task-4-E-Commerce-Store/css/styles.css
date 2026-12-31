@@ -377,6 +377,8 @@ button { font: inherit; cursor: pointer; }
 .modal-card {
   background: var(--white); border-radius: 6px;
   padding: 42px 38px; max-width: 430px; width: 100%;
+  max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
+  overflow-y: auto;
   text-align: center; box-shadow: 0 24px 60px rgba(11, 35, 27, .3);
   border-top: 3px solid var(--brass-bright);
 }
@@ -492,17 +494,43 @@ button { font: inherit; cursor: pointer; }
 }
 .toast[hidden] { display: none; }
 
-.quick-card { text-align: left; position: relative; max-width: 520px; }
+/* Product quick view: image in its own fixed frame, details below it.
+   The image is explicitly sized to the frame (not just max-width/
+   max-height, which let a tall photo grow the grid row and spill
+   over the title, description and price). */
+.quick-card {
+  text-align: left; position: relative; max-width: 520px;
+  padding: 30px 32px 32px;
+  display: flex; flex-direction: column;
+}
 .quick-close {
-  position: absolute; top: 14px; right: 14px;
+  position: absolute; top: 14px; right: 14px; z-index: 2;
   width: 34px; height: 34px; border-radius: 50%;
   border: 1px solid var(--sand-line); background: var(--white); color: var(--ink-soft);
 }
 .quick-media {
-  height: 240px; display: grid; place-items: center;
-  background: var(--white); border-bottom: 1px solid var(--sand);
-  margin-bottom: 18px; padding: 18px;
+  /* Fixed-height frame: same size for a tall backpack, a wide
+     monitor, or small rings. Nothing can overflow it. */
+  flex: 0 0 auto;
+  width: 100%; height: 300px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--paper); border: 1px solid var(--sand);
+  margin-bottom: 20px; padding: 20px;
+  overflow: hidden;
 }
-.quick-media img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.quick-card h2 { font-size: 1.35rem; line-height: 1.3; }
-.quick-desc { color: var(--ink-soft); font-size: .95rem; margin: 12px 0 6px; }
+.quick-media img {
+  position: static;
+  width: 100%; height: 100%;
+  min-width: 0; min-height: 0;
+  object-fit: contain; display: block;
+}
+.quick-card .card-category { margin-bottom: 6px; }
+.quick-card h2 { font-size: 1.35rem; line-height: 1.3; margin-bottom: 8px; }
+.quick-card .card-rating { margin-bottom: 4px; }
+.quick-desc { color: var(--ink-soft); font-size: .95rem; margin: 10px 0 18px; }
+.quick-card .card-foot { margin-top: auto; }
+
+@media (max-width: 560px) {
+  .quick-card { padding: 24px 20px 24px; }
+  .quick-media { height: 220px; padding: 14px; margin-bottom: 16px; }
+}
