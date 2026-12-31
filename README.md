@@ -10,7 +10,7 @@ This repository contains my completed tasks for the Datheon Full Stack Web Devel
 | --- | --- | --- | --- |
 | 1 | [Developer Portfolio](Task-1-Developer-Portfolio/) — responsive portfolio with dark/light theme, project modals, printable résumé and a working contact form | ✅ Complete | [101clinton.github.io/developer-portfolio](https://101clinton.github.io/developer-portfolio/) ([source repo](https://github.com/101clinton/developer-portfolio)) |
 | 2 | [Productivity App (TaskFlow)](Task-2-Productivity-App/) — task CRUD with categories, due dates, filters, search, drag-and-drop reordering and `localStorage` persistence | ✅ Complete | Open `Task-2-Productivity-App/index.html` |
-| 3 | Weather App — live weather search dashboard with 5-day forecast | 🚧 In progress | — |
+| 3 | [Weather App (SkyCast)](Task-3-Weather-App/) — live weather search for any city, current conditions with dynamic icons and sky themes, humidity/wind/pressure, 5-day forecast, loading and error states. Uses the free, keyless [Open-Meteo](https://open-meteo.com/) API so no secret key is exposed in this public repository | ✅ Complete | Open `Task-3-Weather-App/index.html` |
 | 4 | E-Commerce Store — product catalog, category filtering and a persistent cart drawer | 🚧 In progress | — |
 
 ## Folder structure
@@ -26,15 +26,21 @@ Datheon_Full_Stack_Web_Development_Internship/
 │   ├── css/styles.css
 │   ├── js/script.js
 │   └── assets/images/               # Favicon and tech-stack panels (SVG)
-└── Task-2-Productivity-App/
-    ├── index.html                   # TaskFlow app
+├── Task-2-Productivity-App/
+│   ├── index.html                   # TaskFlow app
+│   ├── README.md
+│   ├── WALKTHROUGH.md               # How the app works, step by step
+│   ├── css/styles.css
+│   └── js/script.js
+└── Task-3-Weather-App/
+    ├── index.html                   # SkyCast live weather app
     ├── README.md
     ├── WALKTHROUGH.md               # How the app works, step by step
     ├── css/styles.css
     └── js/script.js
 ```
 
-Tasks 3 and 4 will be added in the same structure as they are completed.
+Task 4 will be added in the same structure as it is completed.
 
 ## How to run
 
@@ -50,7 +56,7 @@ No installation or build step is needed for any task.
 
 - **HTML5** — semantic structure, accessible markup, native `<dialog>` modals
 - **CSS3** — custom properties, Flexbox, Grid, mobile-first responsive design, transitions and animations, dark/light themes
-- **JavaScript (ES6+)** — DOM manipulation, state management with plain arrays/objects, `localStorage` persistence, `IntersectionObserver`, event handling, drag-and-drop
+- **JavaScript (ES6+)** — DOM manipulation, state management with plain arrays/objects, `localStorage` persistence, `IntersectionObserver`, event handling, drag-and-drop, `fetch` with async/await and try/catch (Open-Meteo API in Task 3)
 
 ## Contact
 

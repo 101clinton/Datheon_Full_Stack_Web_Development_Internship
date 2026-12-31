@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SkyCast — a live weather dashboard built by Clinton Likuka for the Datheon Full Stack Web Development Internship, Task 3.">
+  <title>SkyCast — Live Weather | Clinton Likuka</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='24' cy='24' r='13' fill='%23f2a33c'/%3E%3Cpath d='M20 50h27a10 10 0 0 0 1-20 16 16 0 0 0-30 4 9 9 0 0 0 2 16z' fill='%23fff7ea'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="theme-sunny">
+  <div class="sky" aria-hidden="true">
+    <div class="sky-orb"></div>
+    <div class="sky-haze"></div>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="SkyCast home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="img" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="23" r="12" fill="#f2a33c"/>
+          <path d="M19 51h28a10 10 0 0 0 1-20 16 16 0 0 0-30 4 9 9 0 0 0 1 16z" fill="#fff7ea"/>
+        </svg>
+      </span>
+      <span>SkyCast</span>
+    </a>
+    <p class="header-tag">Datheon Internship · Task 3</p>
+  </header>
+
+  <main class="app-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Live weather, anywhere on Earth</p>
+      <h1 id="page-title">What is the sky doing?</h1>
+      <p class="hero-copy">
+        Search any city in the world for its temperature, conditions,
+        humidity, wind, pressure and a five-day forecast.
+      </p>
+
+      <!-- Search: wired in js/script.js to the Open-Meteo geocoding API. -->
+      <form class="search-bar" id="search-form" role="search">
+        <label class="sr-only" for="city-input">City name</label>
+        <input
+          id="city-input"
+          name="city"
+          type="search"
+          placeholder="Try Buea, Douala, London, Tokyo…"
+          autocomplete="off"
+          aria-describedby="search-hint">
+        <button type="submit" id="search-button">Search</button>
+      </form>
+      <p class="search-hint" id="search-hint">
+        Live data from Open-Meteo — no API key, updated on every search.
+      </p>
+
+      <!-- Loading state: shown while weather is being fetched. -->
+      <div class="status status-loading" id="loading" role="status" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Fetching the latest weather…</span>
+      </div>
+
+      <!-- Error state: shown for unknown cities / network failures. -->
+      <div class="status status-error" id="error-message" role="alert" hidden>
+        <strong>City not found.</strong>
+        <span>Check the spelling and try again — for example, “Buea”.</span>
+      </div>
+    </section>
+
+    <!-- Current weather hero card. JavaScript fills every value by id. -->
+    <section class="current-card glass" aria-labelledby="city-name">
+      <div class="current-main">
+        <p class="eyebrow eyebrow-light">Current conditions</p>
+        <h2 id="city-name">Buea</h2>
+        <p class="city-meta">
+          <span id="country-name">Cameroon</span>
+          <span aria-hidden="true">·</span>
+          <span id="local-time">Loading…</span>
+        </p>
+        <p class="temperature"><span id="temperature">--</span><span class="degree">°C</span></p>
+        <p class="condition" id="condition">Loading weather…</p>
+        <p class="feels-like">Feels like <span id="feels-like">--°C</span></p>
+      </div>
+
+      <div class="current-icon" id="condition-icon" aria-hidden="true">
+        <!-- Inline SVG icon, swapped by JavaScript to match conditions. -->
+        <svg viewBox="0 0 160 160" focusable="false">
+          <g class="icon-sun">
+            <circle cx="58" cy="55" r="27" fill="#f6b84b"/>
+            <g stroke="#f6b84b" stroke-width="7" stroke-linecap="round">
+              <line x1="58" y1="8" x2="58" y2="20"/>
+              <line x1="58" y1="90" x2="58" y2="102"/>
+              <line x1="11" y1="55" x2="23" y2="55"/>
+              <line x1="93" y1="55" x2="105" y2="55"/>
+              <line x1="25" y1="22" x2="33" y2="30"/>
+              <line x1="83" y1="80" x2="91" y2="88"/>
+              <line x1="91" y1="22" x2="83" y2="30"/>
+              <line x1="33" y1="80" x2="25" y2="88"/>
+            </g>
+          </g>
+          <path d="M48 128h72a24 24 0 0 0 3-48 38 38 0 0 0-72 9 22 22 0 0 0-3 39z" fill="#fff7ea"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Metrics grid: exactly the measurements named in the brief, plus feels-like above. -->
+    <section class="metrics" aria-label="Weather details">
+      <article class="metric glass">
+        <svg class="metric-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path d="M24 5c7 10 13 17 13 25a13 13 0 1 1-26 0c0-8 6-15 13-25z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M18 31a6 6 0 0 0 6 6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <p class="metric-label">Humidity</p>
+        <p class="metric-value" id="humidity">--%</p>
+        <p class="metric-note" id="humidity-note">—</p>
+      </article>
+
+      <article class="metric glass">
+        <svg class="metric-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+            <path d="M6 17h22a7 7 0 1 0-7-7"/>
+            <path d="M4 26h30a7 7 0 1 1-7 7"/>
+            <path d="M8 35h14"/>
+          </g>
+        </svg>
+        <p class="metric-label">Wind speed</p>
+        <p class="metric-value" id="wind-speed">-- km/h</p>
+        <p class="metric-note" id="wind-direction">—</p>
+      </article>
+
+      <article class="metric glass">
+        <svg class="metric-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="27" r="16" fill="none" stroke="currentColor" stroke-width="3.5"/>
+          <path d="M24 27 32 18" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="24" cy="27" r="3" fill="currentColor"/>
+          <path d="M24 5v6M12 10l4 4M36 10l-4 4" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <p class="metric-label">Pressure</p>
+        <p class="metric-value" id="pressure">---- hPa</p>
+        <p class="metric-note" id="pressure-note">—</p>
+      </article>
+
+      <article class="metric glass">
+        <svg class="metric-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path d="M8 34a16 16 0 0 1 32 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+          <g stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+            <line x1="24" y1="8" x2="24" y2="14"/>
+            <line x1="9" y1="15" x2="13" y2="19"/>
+            <line x1="39" y1="15" x2="35" y2="19"/>
+          </g>
+          <line x1="5" y1="40" x2="43" y2="40" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <p class="metric-label">Sunrise · Sunset</p>
+        <p class="metric-value metric-value-small" id="sun-times">--:-- · --:--</p>
+        <p class="metric-note">Local city time</p>
+      </article>
+    </section>
+
+    <!-- 5-day forecast: cards are built by renderForecast() with Array.map(). -->
+    <section class="forecast" aria-labelledby="forecast-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow-light">Next five days</p>
+          <h2 id="forecast-title">Forecast</h2>
+        </div>
+        <p class="forecast-note">Today + next 4 days</p>
+      </div>
+
+      <div class="forecast-grid" id="forecast-grid">
+        <!-- Filled by JavaScript from live Open-Meteo data. -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Built by <strong>Clinton Likuka</strong> · Datheon Full Stack Web Development Internship</p>
+    <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> — free, no API key.</p>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
