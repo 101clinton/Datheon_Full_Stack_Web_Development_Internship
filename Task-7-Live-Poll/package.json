@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "description": "Datheon Task 7 \u2014 live voting page with Server-Sent Events (one vote per browser, instant results on every screen).",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "server.js",
+  "name": "task-7-live-poll",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "type": "commonjs",
+  "version": "0.1.0"
+}

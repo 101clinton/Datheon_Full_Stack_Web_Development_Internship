@@ -2,7 +2,7 @@
 
 **Clinton Likuka** — Full Stack Developer, Buea, Cameroon
 
-This repository contains my completed tasks for the Datheon Full Stack Web Development Internship. The internship requires completing at least 2 of the 8 tasks — **this repository currently contains 5 completed tasks, with the remaining 3 in progress (agreed order: Task 7 live poll, Task 6 booking API, Task 8 event website).** Tasks 1–4 are complete, self-contained web applications built with semantic HTML5, modern CSS3 and vanilla JavaScript (ES6+). Task 5 is a React + Vite application with unit-tested calculation logic.
+This repository contains my completed tasks for the Datheon Full Stack Web Development Internship. The internship requires completing at least 2 of the 8 tasks — **this repository currently contains 6 completed tasks, with the remaining 2 in progress (agreed order: Task 6 booking API next, then Task 8 event website).** Tasks 1–4 are complete, self-contained web applications built with semantic HTML5, modern CSS3 and vanilla JavaScript (ES6+). Task 5 is a React + Vite application with unit-tested calculation logic. Task 7 is a Node.js + Express live poll using Server-Sent Events.
 
 ## Tasks
 
@@ -13,8 +13,8 @@ This repository contains my completed tasks for the Datheon Full Stack Web Devel
 | 3 | [Weather App (SkyCast)](Task-3-Weather-App/) — live weather search for any city, current conditions with dynamic icons and sky themes, humidity/wind/pressure, 5-day forecast, loading and error states. Uses the free, keyless [Open-Meteo](https://open-meteo.com/) API so no secret key is exposed in this public repository | ✅ Complete | Open `Task-3-Weather-App/index.html` |
 | 4 | [E-Commerce Store (ShopStack)](Task-4-E-Commerce-Store/) — live product catalog from FakeStoreAPI with search, category filtering, sorting, ratings/badges, a persistent slide-out cart drawer with quantity controls, tax/shipping/subtotal calculations and a simulated checkout confirmation | ✅ Complete | Open `Task-4-E-Commerce-Store/index.html` |
 | 5 | [Finance Dashboard (NorthLedger)](Task-5-Finance-Dashboard/) — React + Vite dashboard: add income/spending, choose a month, balance, category donut chart and entries list. Calculations live in a separate tested `summarise()` function (22 unit tests), data saved in `localStorage`, dark/light mode | ✅ Complete | [northledger-livid.vercel.app](https://northledger-livid.vercel.app) |
-| 6 | Booking website with own API + database (Node/Express/SQLite, double-booking impossible) | 🔜 Planned | — |
-| 7 | Live voting page (Express + Server-Sent Events, instant results, one vote per browser) | 🔜 Planned (next) | — |
+| 6 | Booking website with own API + database (Node/Express/SQLite, double-booking impossible) | 🔜 Planned (next) | — |
+| 7 | [Live Poll (LivePulse)](Task-7-Live-Poll/) — voting page where results change on every screen instantly via Server-Sent Events, one vote per browser (cookie), Live/Reconnecting status with automatic recovery, dark/light mode, 8 automated tests | ✅ Complete | Run locally (see below) — SSE needs a long-running Node host, see Task 7 README hosting note |
 | 8 | Event website (Next.js + Supabase, limited seats, waiting list, login, organiser page, Playwright test) | 🔜 Planned | — |
 
 ## Folder structure
@@ -48,17 +48,26 @@ Datheon_Full_Stack_Web_Development_Internship/
 │   ├── WALKTHROUGH.md               # How the app works, step by step
 │   ├── css/styles.css
 │   └── js/script.js
-└── Task-5-Finance-Dashboard/
-    ├── index.html                   # Vite entry
-    ├── package.json                 # React 19 + Vite + Vitest
+├── Task-5-Finance-Dashboard/
+│   ├── index.html                   # Vite entry
+│   ├── package.json                 # React 19 + Vite + Vitest
+│   ├── README.md
+│   ├── WALKTHROUGH.md               # How the app works, step by step
+│   └── src/
+│       ├── App.jsx                  # Owns entries + month state
+│       ├── components/              # EntryForm, MonthPicker, SummaryCards, CategoryChart, EntryList
+│       └── lib/
+│           ├── summarise.js         # Pure tested calculations
+│           └── summarise.test.js    # Unit tests (npm test)
+└── Task-7-Live-Poll/
+    ├── server.js                    # Express server: vote API + Server-Sent Events stream
+    ├── package.json                 # Express only
     ├── README.md
     ├── WALKTHROUGH.md               # How the app works, step by step
-    └── src/
-        ├── App.jsx                  # Owns entries + month state
-        ├── components/              # EntryForm, MonthPicker, SummaryCards, CategoryChart, EntryList
-        └── lib/
-            ├── summarise.js         # Pure tested calculations
-            └── summarise.test.js    # Unit tests (npm test)
+    ├── public/                      # LivePulse page (index.html, styles.css, app.js)
+    └── test/                        # 8 automated tests incl. kill/restart resilience
+```
+
 
 ## How to run
 
@@ -78,6 +87,18 @@ npm test        # 22 unit tests (summarise + validation)
 npm run build   # production build
 ```
 
+**Task 7 (Node.js + Express live poll):**
+
+```bash
+cd Task-7-Live-Poll
+npm install
+npm start       # http://localhost:3000 — open in 3 windows, vote in one
+npm test        # 8 automated tests incl. kill/restart resilience
+```
+
+Phone on the same Wi-Fi: open `http://<your-PC-IP>:3000` on the phone and
+vote — every screen updates instantly.
+
 > Note on Task 1 images: the portrait and project-screenshot JPGs are served from the live portfolio site, so the copy in this repository displays exactly like the deployed version. All code, styles and SVG assets are included here in full.
 
 ## Tech used
@@ -87,6 +108,7 @@ npm run build   # production build
 - **JavaScript (ES6+)** — DOM manipulation, state management with plain arrays/objects, `localStorage` persistence, `IntersectionObserver`, event handling, drag-and-drop, `fetch` with async/await and try/catch (Open-Meteo API in Task 3, FakeStoreAPI in Task 4)
 - **React 19 + Vite** — component architecture, `useState`, props, controlled forms with validation (Task 5)
 - **Vitest** — unit tests for pure calculation and validation logic (Task 5)
+- **Node.js + Express + Server-Sent Events** — vote API with cookie-based one-vote-per-browser, live broadcast to every connected screen, automatic reconnection (Task 7)
 
 ## Contact
 
