@@ -37,7 +37,7 @@
         humidity, wind, pressure and a five-day forecast.
       </p>
 
-      <!-- Search: wired in js/script.js to the Open-Meteo geocoding API. -->
+      <!-- Search: wired in js/script.js. -->
       <form class="search-bar" id="search-form" role="search">
         <label class="sr-only" for="city-input">City name</label>
         <input
@@ -50,7 +50,7 @@
         <button type="submit" id="search-button">Search</button>
       </form>
       <p class="search-hint" id="search-hint">
-        Live data from Open-Meteo — no API key, updated on every search.
+        Live weather, updated on every search.
       </p>
 
       <!-- Loading state: shown while weather is being fetched. -->
@@ -166,15 +166,14 @@
       </div>
 
       <div class="forecast-grid" id="forecast-grid">
-        <!-- Filled by JavaScript from live Open-Meteo data. -->
+        <!-- Filled by JavaScript from live weather data. -->
       </div>
     </section>
 
   </main>
 
   <footer class="site-footer">
-    <p>Built by <strong>Clinton Likuka</strong> · Datheon Full Stack Web Development Internship</p>
-    <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> — free, no API key.</p>
+    <p>Built by <strong>Clinton Likuka</strong> · Full Stack Developer</p>
   </footer>
 
   <script src="js/script.js"></script>
