@@ -145,3 +145,57 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--err)}
 .retry-button{margin-top:14px;background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:11px 22px;font-weight:700;cursor:pointer}
 .form-errors:focus{outline:2px solid var(--err);outline-offset:2px}
 .confirmation h3:focus{outline:none}
+
+/* Desktop refinement (Clinton, 2026-12-31): mobile view approved as-is,
+   so every change below is scoped to wider screens only.
+   Compact hero, balanced equal-height cards, aligned fields. */
+@media (min-width:821px){
+  .wrap{max-width:1160px;padding:0 32px}
+  .topbar-inner{padding-top:12px;padding-bottom:12px}
+  /* Hero: shorter, heading on one line, no empty right half */
+  .hero{padding:40px 0 88px}
+  .eyebrow{margin-bottom:10px}
+  .hero h1{font-size:46px;line-height:1.1;margin-bottom:12px}
+  .hero h1 br{display:none}
+  .lede{max-width:720px;font-size:16px;line-height:1.6;margin-bottom:18px}
+  /* Cards: balanced columns, equal height, shared rhythm */
+  .main-grid{grid-template-columns:1.18fr .82fr;gap:24px;margin-top:-56px;padding-bottom:36px;align-items:stretch}
+  .card{display:flex;flex-direction:column;padding:28px 30px;border-radius:18px}
+  .card h2{font-size:19px;margin-bottom:0}
+  .card-head{align-items:center;flex-wrap:nowrap;padding-bottom:18px;border-bottom:1px solid var(--border)}
+  .form-card>h2{padding-bottom:18px;border-bottom:1px solid var(--border)}
+  /* Date field sits on the heading line, label beside input */
+  .date-label{flex-direction:row;align-items:center;gap:10px}
+  .date-label input{height:42px;padding:8px 12px}
+  .date-summary{margin:18px 0 14px;font-size:15px}
+  /* Slot boxes: taller, even, fill the card */
+  .slot-grid{gap:12px}
+  .slot{min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 6px;border-radius:14px}
+  .slot .slot-time{font-size:18px}
+  .slot-legend{margin-top:auto;padding-top:20px}
+  /* Form: fields aligned, summary + button anchored to card bottom */
+  #booking-form{display:flex;flex-direction:column;flex:1;padding-top:20px}
+  .field{margin-bottom:16px}
+  .field input,.field select{height:48px;padding:12px 14px}
+  .selection-summary{margin-top:auto;margin-bottom:14px;padding:13px 15px}
+  .book-button{padding:15px}
+  .confirmation{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .footer{padding-bottom:30px}
+}
+@media (min-width:821px){
+  .hero h1 em{margin-left:.18em}
+  .confirmation[hidden]{display:none}
+}
+.hero-panel{display:none}
+@media (min-width:821px){
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:56px;align-items:center}
+  .hero-panel{display:block;border:1px solid rgba(255,255,255,.22);border-radius:18px;
+    background:rgba(255,255,255,.06);padding:24px 26px}
+  .hero-panel h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:21px;margin:0 0 14px;color:#fff}
+  .hero-panel dl{margin:0}
+  .hero-panel dl div{display:flex;justify-content:space-between;gap:18px;padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}
+  .hero-panel dt{color:var(--hero-ink-2);font-size:14px}
+  .hero-panel dd{margin:0;color:#fff;font-weight:650;font-size:14px;text-align:right;white-space:nowrap}
+  .slot{min-height:94px}
+  .date-summary{margin:20px 0 16px}
+}
